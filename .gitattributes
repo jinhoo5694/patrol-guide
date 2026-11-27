@@ -1,0 +1,3 @@
+# Keep shell scripts runnable on macOS/Linux/CI even with core.autocrlf=true
+android/gradlew text eol=lf
+*.bat text eol=crlf
