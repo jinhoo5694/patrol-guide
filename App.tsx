@@ -1,52 +1,39 @@
 /**
- * Sample React Native App
- * https://github.com/facebook/react-native
+ * patrol-guide 앱 시작점
  *
  * @format
  */
 
-import { NewAppScreen } from '@react-native/new-app-screen';
-import { useEffect } from 'react';
-import { StatusBar, StyleSheet, useColorScheme, View } from 'react-native';
-import BootSplash from 'react-native-bootsplash';
-import {
-  SafeAreaProvider,
-  useSafeAreaInsets,
-} from 'react-native-safe-area-context';
+import { StatusBar } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { SplashProvider, useSplash } from './src/app/splash';
+import { ContentProvider } from './src/content/ContentProvider';
+import { RootNavigator } from './src/navigation/RootNavigator';
+import { ThemeProvider, useTheme } from './src/theme';
 
 function App() {
-  const isDarkMode = useColorScheme() === 'dark';
-
-  useEffect(() => {
-    // The first screen has rendered: fade out the splash screen.
-    BootSplash.hide({ fade: true });
-  }, []);
-
   return (
     <SafeAreaProvider>
-      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
-      <AppContent />
+      <ThemeProvider>
+        <SplashProvider>
+          <ContentProvider>
+            <ThemedStatusBar />
+            <RootNavigator />
+          </ContentProvider>
+        </SplashProvider>
+      </ThemeProvider>
     </SafeAreaProvider>
   );
 }
 
-function AppContent() {
-  const safeAreaInsets = useSafeAreaInsets();
-
-  return (
-    <View style={styles.container}>
-      <NewAppScreen
-        templateFileName="App.tsx"
-        safeAreaInsets={safeAreaInsets}
-      />
-    </View>
-  );
+/**
+ * 스플래시(흰 바탕)가 떠 있는 동안은 어두운 아이콘, 사라진 뒤에는 테마에 맞는 아이콘.
+ * (RN 0.88은 edge-to-edge가 기본이라 상단 바가 상태바 아래까지 칠합니다.)
+ */
+function ThemedStatusBar() {
+  const { colors } = useTheme();
+  const { hidden } = useSplash();
+  return <StatusBar barStyle={hidden ? colors.statusBar : 'dark-content'} />;
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-});
 
 export default App;
