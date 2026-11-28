@@ -72,6 +72,17 @@ def enableProguardInReleaseBuilds = false
  */
 def jscFlavor = 'io.github.react-native-community:jsc-android:2026004.+'
 
+/**
+ * 앱에 내장할 콘텐츠(dist/content/)를 빌드 전에 만듭니다 (npm run content).
+ * 형식 검사 오류가 있으면 빌드가 멈춥니다.
+ */
+def buildContent = tasks.register("buildContent", Exec) {
+    workingDir = rootProject.projectDir.parentFile
+    def isWindows = System.getProperty("os.name").toLowerCase().contains("windows")
+    commandLine(isWindows ? ["cmd", "/c", "npm", "run", "content"] : ["npm", "run", "content"])
+}
+tasks.named("preBuild") { dependsOn(buildContent) }
+
 android {
     ndkVersion rootProject.ext.ndkVersion
     buildToolsVersion rootProject.ext.buildToolsVersion
