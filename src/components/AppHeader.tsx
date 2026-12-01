@@ -1,18 +1,17 @@
-import { keepAll } from './keepAll';
 import { useNavigation } from '@react-navigation/native';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useContent } from '../content/ContentProvider';
 import { ko } from '../strings/ko';
 import { useTheme } from '../theme';
-import { HeaderButton } from './TopBar';
 import { Icon } from './Icon';
+import { keepAll } from './keepAll';
 
 const emblem = require('../../assets/brand/police-emblem.png');
 
 /**
- * 탭 화면 공통 머리 영역 (docs/05-direction-v2.md 3장):
- * 분야 이름, 법령 기준, 설정 아이콘, 항상 보이는 검색창.
+ * 탭 화면 머리 영역 (KRDS 헤더: 흰 바탕 + 기관 상징).
+ * 분야 이름, 법령 기준, 설정, 검색창.
  */
 export function AppHeader() {
   const { colors, typography, spacing, radius, touch } = useTheme();
@@ -23,15 +22,19 @@ export function AppHeader() {
 
   return (
     <View
-      style={{
-        backgroundColor: colors.header,
-        paddingTop: insets.top + spacing.sm,
-        paddingHorizontal: spacing.lg,
-        paddingBottom: spacing.md,
-        gap: spacing.md,
-      }}
+      style={[
+        styles.header,
+        {
+          backgroundColor: colors.header,
+          borderBottomColor: colors.border,
+          paddingTop: insets.top + spacing.sm,
+          paddingHorizontal: spacing.lg,
+          paddingBottom: spacing.md,
+          gap: spacing.md,
+        },
+      ]}
     >
-      <View style={[styles.row, { gap: spacing.md }]}>
+      <View style={[styles.row, { gap: spacing.sm }]}>
         <Image
           source={emblem}
           style={styles.emblem}
@@ -41,7 +44,7 @@ export function AppHeader() {
           <Text
             accessibilityRole="header"
             maxFontSizeMultiplier={1.4}
-            style={[typography.bodyStrong, { color: colors.onHeader }]}
+            style={[typography.subtitle, { color: colors.onHeader }]}
           >
             {keepAll(domain?.title ?? ko.appName)}
           </Text>
@@ -54,24 +57,31 @@ export function AppHeader() {
             </Text>
           ) : null}
         </View>
-        <HeaderButton
-          icon="settings"
-          label={ko.common.settings}
+        <Pressable
           onPress={() => navigation.navigate('Settings')}
-        />
+          accessibilityRole="button"
+          accessibilityLabel={ko.common.settings}
+          hitSlop={4}
+          style={[styles.center, { width: touch.min, height: touch.min }]}
+        >
+          <Icon name="settings" color={colors.onHeader} />
+        </Pressable>
       </View>
+      {/* KRDS 텍스트 입력 모양 (누르면 검색 화면) */}
       <Pressable
         onPress={() => navigation.navigate('Search')}
         accessibilityRole="search"
         accessibilityLabel={ko.common.search}
         style={[
-          styles.search,
+          styles.row,
+          styles.input,
           {
-            backgroundColor: colors.surface,
-            borderRadius: radius.md,
             minHeight: touch.min,
+            borderColor: colors.borderStrong,
+            borderRadius: radius.md,
             paddingHorizontal: spacing.md,
             gap: spacing.sm,
+            backgroundColor: colors.surface,
           },
         ]}
       >
@@ -92,19 +102,10 @@ export function AppHeader() {
 }
 
 const styles = StyleSheet.create({
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  flex: {
-    flex: 1,
-  },
-  emblem: {
-    width: 40,
-    height: 40,
-  },
-  search: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
+  header: { borderBottomWidth: StyleSheet.hairlineWidth },
+  input: { borderWidth: 1 },
+  row: { flexDirection: 'row', alignItems: 'center' },
+  center: { alignItems: 'center', justifyContent: 'center' },
+  flex: { flex: 1 },
+  emblem: { width: 32, height: 32 },
 });

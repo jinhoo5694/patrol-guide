@@ -8,9 +8,9 @@ export const ko = {
   appName: '현장 가이드',
 
   tabs: {
-    home: '홈(매뉴얼)',
-    compare: '한눈에 비교',
-    calculator: '기한 계산기',
+    home: '홈',
+    compare: '비교',
+    calculator: '계산기',
     rights: '권리고지',
   },
 
@@ -25,19 +25,20 @@ export const ko = {
 
   header: {
     lawBase: (base: string) => `${base} 법령 기준`,
-    searchPlaceholder:
-      '돋보기 검색 (예: 긴급임시조치, 경고장, 48시간, 사실혼, 현장조사)',
+    searchPlaceholder: '유형·법령·서류 검색',
   },
 
   home: {
-    stepLabel: '1단계 · 범죄 유형 선택 (터치하여 진입)',
+    principlesTitle: '공통 대응 6대 원칙',
+    typesTitle: '범죄 유형',
     amendmentsTitle: '최근 개정',
-    toolsTitle: '현장 빠른 도구 및 전체 서류 양식',
-    toolCompare: '4대 범죄 한눈에 비교',
-    toolCalc: '48·72시간 기한 계산기',
-    toolRights: '피해자 권리고지 큰글씨',
-    toolAllForms: (n: number) => `수사 서류 양식 ${n}종 전체`,
-    domainsTitle: '분야 선택',
+    amendmentRow: (name: string) => `${name} 핵심 유의`,
+    toolsTitle: '현장 도구',
+    toolCompare: '4대 범죄 비교',
+    toolCalc: '기한 계산기',
+    toolRights: '권리고지 큰글씨',
+    toolAllForms: (n: number) => `서류 양식 ${n}종`,
+    domainsTitle: '분야',
   },
 
   crime: {
@@ -103,7 +104,7 @@ export const ko = {
   settings: {
     title: '설정',
     fontSize: '글자 크기',
-    darkMode: '다크 모드',
+    highContrast: '고대비 모드',
     comingSoon: '준비 중',
     info: '정보',
     lawBase: '법령 기준',

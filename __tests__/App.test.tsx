@@ -22,9 +22,9 @@ test('홈 화면이 내장 콘텐츠(분야·유형 4개)로 그려진다', asyn
   const content = require('../dist/content/content.json');
   const domain = content.domains[0];
   expect(texts).toContain(domain.title);
-  expect(texts).toContain(ko.home.stepLabel);
+  expect(texts).toContain(ko.home.typesTitle);
   for (const crime of domain.crimes) {
-    expect(texts).toContain(crime.name);
+    expect(texts).toContain(crime.label);
   }
 
   await ReactTestRenderer.act(async () => {
