@@ -14,8 +14,9 @@ jest.mock('react-native-bootsplash', () => {
 });
 
 // 안전 영역 값을 고정합니다 (react-native-safe-area-context 공식 mock).
-jest.mock('react-native-safe-area-context', () =>
-  require('react-native-safe-area-context/jest/mock').default,
+jest.mock(
+  'react-native-safe-area-context',
+  () => require('react-native-safe-area-context/jest/mock').default,
 );
 
 // MMKV는 네이티브(Nitro) 모듈이라 테스트에서는 메모리 저장소로 대신합니다.
@@ -47,5 +48,20 @@ jest.mock('react-native-mmkv', () => {
     );
     return [value, set];
   };
-  return { createMMKV, useMMKVObject };
+  const useMMKVString = key => {
+    const [value, setValue] = useState(() => store.get(key));
+    const set = useCallback(
+      v => {
+        if (v == null) {
+          store.delete(key);
+        } else {
+          store.set(key, v);
+        }
+        setValue(v);
+      },
+      [key],
+    );
+    return [value, set];
+  };
+  return { createMMKV, useMMKVObject, useMMKVString };
 });

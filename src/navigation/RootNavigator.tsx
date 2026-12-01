@@ -22,7 +22,7 @@ import { RightsScreen } from '../screens/RightsScreen';
 import { SearchScreen } from '../screens/SearchScreen';
 import { SettingsScreen } from '../screens/SettingsScreen';
 import { ko } from '../strings/ko';
-import { useTheme } from '../theme';
+import { fonts, useTheme } from '../theme';
 import type { RootStackParamList, TabParamList } from './types';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -58,7 +58,7 @@ const tabs: Record<
   rights: {
     name: 'Rights',
     label: ko.tabs.rights,
-    icon: 'document',
+    icon: 'info',
     component: RightsScreen,
   },
 };
@@ -160,5 +160,6 @@ export function RootNavigator() {
 }
 
 const styles = StyleSheet.create({
-  tabLabel: { fontSize: 12, lineHeight: 17, fontWeight: '600' },
+  // KRDS label-xsmall 13, Pretendard GOV Medium
+  tabLabel: { fontFamily: fonts.medium, fontSize: 13, lineHeight: 18 },
 });

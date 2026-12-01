@@ -1,12 +1,19 @@
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import {
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Switch,
+  Text,
+  View,
+} from 'react-native';
 import { Card } from '../components/Card';
 import { TopBar } from '../components/TopBar';
 import { useContent } from '../content/ContentProvider';
 import { ko } from '../strings/ko';
-import { useTheme } from '../theme';
+import { useTheme, useThemeMode } from '../theme';
 import { Screen } from './Screen';
 
-/** 설정 (글자 크기·다크 모드는 자리만) */
+/** 설정 (글자 크기는 자리만). 화면 모드는 KRDS 기본 / 고대비 */
 function Row({ label, value }: { label: string; value: string }) {
   const { colors, typography, spacing } = useTheme();
   return (
@@ -24,6 +31,7 @@ function Row({ label, value }: { label: string; value: string }) {
 export function SettingsScreen() {
   const { colors, typography, spacing } = useTheme();
   const { manifest } = useContent();
+  const [mode, setMode] = useThemeMode();
   return (
     <Screen>
       <TopBar title={ko.settings.title} showSearch={false} />
@@ -32,7 +40,28 @@ export function SettingsScreen() {
       >
         <Card>
           <Row label={ko.settings.fontSize} value={ko.settings.comingSoon} />
-          <Row label={ko.settings.darkMode} value={ko.settings.comingSoon} />
+          <Pressable
+            onPress={() =>
+              setMode(mode === 'highContrast' ? 'default' : 'highContrast')
+            }
+            accessibilityRole="switch"
+            accessibilityState={{ checked: mode === 'highContrast' }}
+            style={[styles.row, { gap: spacing.md }]}
+          >
+            <Text
+              style={[typography.body, styles.flex, { color: colors.text }]}
+            >
+              {ko.settings.highContrast}
+            </Text>
+            <Switch
+              value={mode === 'highContrast'}
+              onValueChange={on => setMode(on ? 'highContrast' : 'default')}
+              accessibilityElementsHidden
+              importantForAccessibility="no"
+              trackColor={{ false: colors.borderStrong, true: colors.primary }}
+              thumbColor={colors.surface}
+            />
+          </Pressable>
         </Card>
         <Card title={ko.settings.info}>
           <Row label={ko.settings.lawBase} value={manifest.baseDate} />

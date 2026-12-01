@@ -1,0 +1,17 @@
+{
+  "migIndex": 1,
+  "data": [
+    {
+      "path": "assets/fonts/PretendardGOV-Bold.otf",
+      "sha1": "4b8982b829d87e58d0a3b836da544c3c3d0e6614"
+    },
+    {
+      "path": "assets/fonts/PretendardGOV-Medium.otf",
+      "sha1": "634c2e6c6980a003396dfe3bd8dbcb3cf7cfd9e5"
+    },
+    {
+      "path": "assets/fonts/PretendardGOV-Regular.otf",
+      "sha1": "a3cc97fd8daf3a76df549084ad60de98d1e2f615"
+    }
+  ]
+}

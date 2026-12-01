@@ -1,23 +1,27 @@
 import { createContext, useContext, type ReactNode } from 'react';
-import { useColorScheme } from 'react-native';
-import { darkTheme, lightTheme, type Theme } from './tokens';
+import { useMMKVString } from 'react-native-mmkv';
+import { storage } from '../storage/storage';
+import {
+  defaultTheme,
+  highContrastTheme,
+  type Theme,
+  type ThemeMode,
+} from './tokens';
 
-/** 다크 모드 선택. 1차는 시스템 설정만 따르고, 설정 화면(2차)에서 직접 선택을 붙입니다. */
-export type ThemeMode = 'system' | 'light' | 'dark';
+const ThemeContext = createContext<Theme>(defaultTheme);
 
-const ThemeContext = createContext<Theme>(lightTheme);
+const MODE_KEY = 'theme.mode.v1';
 
-export function ThemeProvider({
-  mode = 'system',
-  children,
-}: {
-  mode?: ThemeMode;
-  children: ReactNode;
-}) {
-  const scheme = useColorScheme();
-  const dark = mode === 'system' ? scheme === 'dark' : mode === 'dark';
+/**
+ * KRDS 화면 모드: 기본 / 고대비. 다크 모드는 KRDS에 없어서 두지 않습니다.
+ * 선택은 기기 안에 저장합니다.
+ */
+export function ThemeProvider({ children }: { children: ReactNode }) {
+  const [mode] = useThemeMode();
   return (
-    <ThemeContext.Provider value={dark ? darkTheme : lightTheme}>
+    <ThemeContext.Provider
+      value={mode === 'highContrast' ? highContrastTheme : defaultTheme}
+    >
       {children}
     </ThemeContext.Provider>
   );
@@ -25,4 +29,10 @@ export function ThemeProvider({
 
 export function useTheme(): Theme {
   return useContext(ThemeContext);
+}
+
+export function useThemeMode(): [ThemeMode, (m: ThemeMode) => void] {
+  const [value, setValue] = useMMKVString(MODE_KEY, storage);
+  const mode: ThemeMode = value === 'highContrast' ? 'highContrast' : 'default';
+  return [mode, (m: ThemeMode) => setValue(m)];
 }
