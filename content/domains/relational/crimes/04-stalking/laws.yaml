@@ -1,0 +1,24 @@
+- name: ① 스토킹범죄 본범 (온라인 포함)
+  badge: criminal
+  badgeText: 3년/3,000만원 (흉기 5년/5,000만원)
+  statute: 스토킹처벌법 제18조
+  tip: 반의사불벌죄 폐지. 온라인 개인정보·사진 도용·사칭·유포 등 온라인 스토킹 포함.
+  form: arrest_report
+- name: ② 경찰 긴급응급조치 위반
+  badge: criminal
+  badgeText: 1년 징역 / 1,000만원 (형사처벌)
+  statute: 스토킹처벌법 제20조 ③
+  tip: 과태료가 아닌 형사처벌! 위반 현장 적발 시 현행범 체포 및 잠정조치(유치) 적극 신청.
+  form: stalking_urgent
+- name: ③ 법원 잠정조치 불이행 · 전자장치 훼손
+  badge: criminal
+  badgeText: 2년/2,000만원 (전자장치 3년/3,000만원)
+  statute: 스토킹처벌법 제20조 ①·②
+  tip: 접근·연락금지(2·3호) 위반 시 즉시 입건. 위치추적 전자장치 훼손 시 가중 처벌.
+  form: arrest_report
+- name: ④ 현장조사 거부·방해 (2026 개정)
+  badge: criminal
+  badgeText: 1년 징역 / 1,000만원 (’26.8.13. 시행)
+  statute: 스토킹방지법 제14조 ⑤ · 제16조 ②
+  tip: 종전 과태료에서 형사처벌 상향. 스토킹행위자뿐 아니라 누구든지 방해 시 적용됨에 유의.
+  form: arrest_report

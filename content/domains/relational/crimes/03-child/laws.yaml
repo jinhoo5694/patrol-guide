@@ -1,0 +1,24 @@
+- name: ① 경찰 긴급임시조치 위반
+  badge: fine
+  badgeText: 1,000만원 이하 과태료
+  statute: 아동학대처벌법 제63조 ①
+  tip: 가정폭력(300만원)보다 과태료 상한이 높음. 위반 통보서 작성 및 아동 분리 재검토.
+  form: violation_notice
+- name: ② 법원 임시조치 불이행
+  badge: criminal
+  badgeText: 2년 징역 / 2,000만원 / 구류
+  statute: 아동학대처벌법 제59조 ① (상습 5년/5,000만원)
+  tip: 퇴거·접근·연락금지·친권제한 위반 시 즉시 형사입건 및 현행범 체포 검토.
+  form: arrest_report
+- name: ③ 현장조사·응급조치 방해
+  badge: criminal
+  badgeText: 5년 이하 징역 등
+  statute: 아동학대처벌법 제61조 ①
+  tip: 경찰·아동학대전담공무원을 폭행·협박·위계·위력으로 방해 시 현행범 체포 적극 검토.
+  form: arrest_report
+- name: ④ 신고자 비밀보장 및 즉각분리
+  badge: info
+  badgeText: 필수 현장 수칙
+  statute: 아동학대처벌법 제10조의3 · 제12조
+  tip: 신고의무자 신원 절대 비공개. 연 2회 이상 반복 신고 등 재학대 우려 시 전담공무원과 즉각분리 협의.
+  form: child_assessment

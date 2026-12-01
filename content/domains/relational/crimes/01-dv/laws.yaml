@@ -1,0 +1,36 @@
+- name: ① 경찰 긴급임시조치 위반
+  badge: fine
+  badgeText: 300만원 이하 과태료
+  statute: 가정폭력처벌법 제66조 2호
+  tip: 긴급임시조치 위반자 통보서 작성(법원 통보). 검사 미청구·법원 미결정 시 제외 유의.
+  form: violation_notice
+- name: ② 법원 임시조치 1~3호 위반
+  badge: criminal
+  badgeText: 1년 징역 / 1,000만원 / 구류
+  statute: 가정폭력처벌법 제63조 ②
+  tip: 형사입건 및 현행범 체포 검토. 법원 결정문 사본 및 CCTV·문자 증거 편철.
+  form: arrest_report
+- name: ③ 피해자·임시보호명령 위반
+  badge: criminal
+  badgeText: 2년 징역 / 2,000만원 / 구류
+  statute: 가정폭력처벌법 제63조 ①
+  tip: 가정법원 보호명령 결정서 확인 후 즉시 형사입건 및 추가 안전조치(유치) 검토.
+  form: arrest_report
+- name: ④ 임시조치·보호명령 상습 위반
+  badge: criminal
+  badgeText: 3년 징역 / 3,000만원
+  statute: 가정폭력처벌법 제63조 ③
+  tip: 과거 위반 전력 일람표 첨부, 현행범 체포 및 구속 수사 연계.
+  form: pre_invest
+- name: ⑤ 현장 출입·조사 거부·방해
+  badge: criminal
+  badgeText: 1년 징역 / 1,000만원 (’26.7.8. 시행)
+  statute: 가정폭력방지법 제20조 ② 1호의2
+  tip: 신분증 제시·출입 근거 고지 후 바디캠으로 거부 장면 녹화. 구법(과태료)과 혼동 주의.
+  form: arrest_report
+- name: ⑥ 가정폭력 아동 노출 (정서학대)
+  badge: criminal
+  badgeText: 5년 징역 / 5,000만원
+  statute: 아동복지법 제71조 ①
+  tip: 아동 목격·불안 호소 시 아동학대조사표 병행 작성 및 아동학대전담공무원 통보.
+  form: child_assessment
