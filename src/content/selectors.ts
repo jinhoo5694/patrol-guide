@@ -1,108 +1,122 @@
-import { appConfig } from '../config/app.config';
-import type { Category, ContentBundle, Situation, Update } from './types';
+import type { ContentBundle, Crime, Domain, Form } from './types';
 
-/** 오늘 날짜 (한국 시간, YYYY-MM-DD) */
-export function todayKST(now: Date = new Date()): string {
-  const kst = new Date(now.getTime() + 9 * 60 * 60 * 1000);
-  return kst.toISOString().slice(0, 10);
+export interface CrimeRef {
+  crime: Crime;
+  domain: Domain;
 }
 
-/** 2026-11-27 → 2026.11.27 */
-export function formatDate(date: string): string {
-  return date.replace(/-/g, '.');
-}
-
-export interface SituationRef {
-  situation: Situation;
-  category: Category;
-}
-
-/** 상황이 하나 이상 있는 카테고리만, order 순으로 (기능 설계 9장) */
-export function visibleCategories(bundle: ContentBundle): Category[] {
-  return bundle.categories
-    .filter(c => c.situations.length > 0)
-    .sort((a, b) => a.order - b.order);
-}
-
-export function findCategory(
+export function findDomain(
   bundle: ContentBundle,
-  categoryId: string,
-): Category | undefined {
-  return bundle.categories.find(c => c.id === categoryId);
+  domainId: string,
+): Domain | undefined {
+  return bundle.domains.find(d => d.id === domainId);
 }
 
-export function findSituation(
+export function findCrime(
   bundle: ContentBundle,
-  situationId: string,
-): SituationRef | undefined {
-  for (const category of bundle.categories) {
-    const situation = category.situations.find(s => s.id === situationId);
-    if (situation) {
-      return { situation, category };
+  crimeId: string,
+): CrimeRef | undefined {
+  for (const domain of bundle.domains) {
+    const crime = domain.crimes.find(c => c.id === crimeId);
+    if (crime) {
+      return { crime, domain };
     }
   }
   return undefined;
 }
 
-/** id 목록을 실제 상황으로 바꿉니다. 없어진 상황은 조용히 뺍니다 (기능 설계 5장). */
-export function resolveSituations(
+export function findForm(
   bundle: ContentBundle,
-  ids: string[],
-): SituationRef[] {
-  return ids
-    .map(id => findSituation(bundle, id))
-    .filter((ref): ref is SituationRef => ref !== undefined);
+  formId: string,
+): Form | undefined {
+  return bundle.forms.find(f => f.id === formId);
 }
 
-function levelPriority(level: string): number {
-  return (
-    appConfig.updateLevels.find(l => l.key === level)?.priority ??
-    Number.MAX_SAFE_INTEGER
-  );
+/** "**핵심 유의:** ..." 에서 앞의 "핵심 유의:" 표시를 뗀 본문 */
+export function alertBody(alert: string): string {
+  return alert.replace(/^\*\*핵심 유의:\*\*\s*/, '');
 }
 
-/** 만료되지 않은 소식 */
-export function isActiveUpdate(update: Update, today = todayKST()): boolean {
-  return update.expires === null || update.expires >= today;
+const AMENDMENT_RE = /(개정|시행|폐지|상향)/;
+
+/**
+ * 홈 "최근 개정" 띠: 각 유형의 핵심 유의 중 법 개정·시행·폐지·상향을 말하는 것.
+ * (docs/05-direction-v2.md 3장: 소식 탭 대신 핵심 유의에서 뽑음)
+ */
+export function recentAmendments(domain: Domain): Crime[] {
+  return domain.crimes.filter(c => AMENDMENT_RE.test(c.alert));
 }
 
-/** 홈·소식 목록용: 만료 안 된 소식, 중요도 높은 순 → 시행일 최신 순 */
-export function activeUpdates(
+/** 굵게 표시(**)를 뗀 평문 */
+export function plain(text: string): string {
+  return text.replace(/\*\*/g, '');
+}
+
+// ───────────────────────── 검색 ─────────────────────────
+
+export type SearchTarget =
+  | { kind: 'crime'; crimeId: string; tab: 'unfiled' | 'laws' }
+  | { kind: 'form'; formId: string }
+  | { kind: 'tool'; tool: 'Compare' | 'Calculator' | 'Rights' | 'AllForms' };
+
+export interface SearchItem {
+  title: string;
+  meta: string;
+  tag: string;
+  target: SearchTarget;
+}
+
+/** 검색 대상 목록 (기기 안에서만 검색) */
+export function buildSearchIndex(
   bundle: ContentBundle,
-  today = todayKST(),
-): Update[] {
-  return bundle.updates
-    .filter(u => isActiveUpdate(u, today))
-    .sort(
-      (a, b) =>
-        levelPriority(a.level) - levelPriority(b.level) ||
-        b.effective.localeCompare(a.effective),
-    );
-}
-
-/** 상황에 걸린 (만료 안 된) 소식. 변경됨 표시에 씁니다 (기능 설계 3.3). */
-export function updatesForSituation(
-  bundle: ContentBundle,
-  situation: Situation,
-  today = todayKST(),
-): Update[] {
-  return activeUpdates(bundle, today).filter(u =>
-    u.related.includes(situation.path),
-  );
-}
-
-export function hasChanges(
-  bundle: ContentBundle,
-  situation: Situation,
-  today = todayKST(),
-): boolean {
-  return updatesForSituation(bundle, situation, today).length > 0;
-}
-
-/** 마지막 확인 후 지난 일수. 한 번도 확인하지 않았으면 null */
-export function daysSince(iso: string | null, now = new Date()): number | null {
-  if (!iso) {
-    return null;
+  toolItems: SearchItem[],
+): SearchItem[] {
+  const items: SearchItem[] = [];
+  for (const domain of bundle.domains) {
+    for (const c of domain.crimes) {
+      items.push({
+        title: c.title,
+        meta: plain(alertBody(c.alert)),
+        tag: '유형',
+        target: { kind: 'crime', crimeId: c.id, tab: 'unfiled' },
+      });
+      for (const l of c.laws) {
+        items.push({
+          title: l.name,
+          meta: `${l.statute} · ${l.badgeText} · ${l.tip}`,
+          tag: c.name,
+          target: { kind: 'crime', crimeId: c.id, tab: 'laws' },
+        });
+      }
+    }
   }
-  return Math.floor((now.getTime() - new Date(iso).getTime()) / 86_400_000);
+  for (const f of bundle.forms) {
+    items.push({
+      title: f.title,
+      meta: [f.category, f.subtitle].filter(Boolean).join(' · '),
+      tag: '서류',
+      target: { kind: 'form', formId: f.id },
+    });
+  }
+  return [...items, ...toolItems];
+}
+
+const squash = (s: string) => s.toLowerCase().replace(/\s+/g, '');
+
+/** 띄어쓰기를 무시한 부분 일치. 제목에서 맞은 것을 앞에 둡니다. */
+export function search(index: SearchItem[], query: string): SearchItem[] {
+  const q = squash(query);
+  if (!q) {
+    return [];
+  }
+  const inTitle: SearchItem[] = [];
+  const inMeta: SearchItem[] = [];
+  for (const item of index) {
+    if (squash(item.title).includes(q)) {
+      inTitle.push(item);
+    } else if (squash(item.meta).includes(q)) {
+      inMeta.push(item);
+    }
+  }
+  return [...inTitle, ...inMeta];
 }

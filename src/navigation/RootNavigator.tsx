@@ -11,28 +11,22 @@ import { StyleSheet, Text } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon, type IconName } from '../components/Icon';
 import { appConfig, type TabKey } from '../config/app.config';
-import { CategoryListScreen } from '../screens/CategoryListScreen';
+import { AllFormsScreen } from '../screens/AllFormsScreen';
+import { CalculatorScreen } from '../screens/CalculatorScreen';
+import { CompareScreen } from '../screens/CompareScreen';
+import { CrimeScreen } from '../screens/CrimeScreen';
+import { DomainScreen } from '../screens/DomainScreen';
+import { FormScreen } from '../screens/FormScreen';
 import { HomeScreen } from '../screens/HomeScreen';
-import { PlaceholderScreen } from '../screens/PlaceholderScreen';
-import { SituationDetailScreen } from '../screens/SituationDetailScreen';
-import { SituationListScreen } from '../screens/SituationListScreen';
-import { UpdateDetailScreen } from '../screens/UpdateDetailScreen';
+import { RightsScreen } from '../screens/RightsScreen';
+import { SearchScreen } from '../screens/SearchScreen';
+import { SettingsScreen } from '../screens/SettingsScreen';
 import { ko } from '../strings/ko';
 import { useTheme } from '../theme';
 import type { RootStackParamList, TabParamList } from './types';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 const Tab = createBottomTabNavigator<TabParamList>();
-
-/** 2차에 만들 탭 화면 자리 */
-const SearchPlaceholder = () => <PlaceholderScreen title={ko.tabs.search} />;
-const NewsPlaceholder = () => <PlaceholderScreen title={ko.tabs.news} />;
-const FavoritesPlaceholder = () => (
-  <PlaceholderScreen title={ko.tabs.favorites} />
-);
-const SettingsPlaceholder = () => (
-  <PlaceholderScreen title={ko.tabs.settings} />
-);
 
 const tabs: Record<
   TabKey,
@@ -49,29 +43,23 @@ const tabs: Record<
     icon: 'home',
     component: HomeScreen,
   },
-  search: {
-    name: 'Search',
-    label: ko.tabs.search,
-    icon: 'search',
-    component: SearchPlaceholder,
+  compare: {
+    name: 'Compare',
+    label: ko.tabs.compare,
+    icon: 'table',
+    component: CompareScreen,
   },
-  news: {
-    name: 'News',
-    label: ko.tabs.news,
-    icon: 'news',
-    component: NewsPlaceholder,
+  calculator: {
+    name: 'Calculator',
+    label: ko.tabs.calculator,
+    icon: 'clock',
+    component: CalculatorScreen,
   },
-  favorites: {
-    name: 'Favorites',
-    label: ko.tabs.favorites,
-    icon: 'star',
-    component: FavoritesPlaceholder,
-  },
-  settings: {
-    name: 'Settings',
-    label: ko.tabs.settings,
-    icon: 'settings',
-    component: SettingsPlaceholder,
+  rights: {
+    name: 'Rights',
+    label: ko.tabs.rights,
+    icon: 'document',
+    component: RightsScreen,
   },
 };
 
@@ -160,13 +148,12 @@ export function RootNavigator() {
     <NavigationContainer theme={navTheme}>
       <Stack.Navigator screenOptions={{ headerShown: false }}>
         <Stack.Screen name="Tabs" component={TabNavigator} />
-        <Stack.Screen name="CategoryList" component={CategoryListScreen} />
-        <Stack.Screen name="SituationList" component={SituationListScreen} />
-        <Stack.Screen
-          name="SituationDetail"
-          component={SituationDetailScreen}
-        />
-        <Stack.Screen name="UpdateDetail" component={UpdateDetailScreen} />
+        <Stack.Screen name="Domain" component={DomainScreen} />
+        <Stack.Screen name="Crime" component={CrimeScreen} />
+        <Stack.Screen name="Form" component={FormScreen} />
+        <Stack.Screen name="AllForms" component={AllFormsScreen} />
+        <Stack.Screen name="Search" component={SearchScreen} />
+        <Stack.Screen name="Settings" component={SettingsScreen} />
       </Stack.Navigator>
     </NavigationContainer>
   );

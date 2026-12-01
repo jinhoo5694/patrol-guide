@@ -35,6 +35,10 @@ export interface ColorTokens {
   noticeBackground: string;
   noticeAccent: string;
   tabInactive: string;
+  /** 상단 머리 영역 (경찰청 파랑) */
+  header: string;
+  onHeader: string;
+  onHeaderSubtle: string;
   /** 상태바 아이콘 색 */
   statusBar: 'dark-content' | 'light-content';
 }
@@ -57,7 +61,10 @@ export const lightColors: ColorTokens = {
   noticeBackground: '#FFF8DC',
   noticeAccent: brand.brown,
   tabInactive: '#5F6672',
-  statusBar: 'dark-content',
+  header: brand.blue,
+  onHeader: '#FFFFFF',
+  onHeaderSubtle: '#D6E4F5',
+  statusBar: 'light-content',
 };
 
 export const darkColors: ColorTokens = {
@@ -78,6 +85,10 @@ export const darkColors: ColorTokens = {
   noticeBackground: '#2A2516',
   noticeAccent: '#E0A85A',
   tabInactive: '#9AA1AB',
+  // 어두운 화면에서 눈부시지 않도록 경찰청 파랑을 낮춘 색
+  header: '#0B2E57',
+  onHeader: '#FFFFFF',
+  onHeaderSubtle: '#B9CBE3',
   statusBar: 'light-content',
 };
 

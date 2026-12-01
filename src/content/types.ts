@@ -4,13 +4,26 @@
 import type { ContentBundle } from '../../scripts/content/schema';
 
 export type {
-  Category,
+  CompareCell,
+  CompareTable,
   ContentBundle,
-  FormRef,
-  Notice,
-  Situation,
-  Update,
-  UpdateLevel,
+  Crime,
+  DeadlineKey,
+  DeadlineTexts,
+  Diagnosis,
+  DocRef,
+  Domain,
+  Form,
+  FormRow,
+  Holiday,
+  HolidayYear,
+  Law,
+  LawBadge,
+  Principle,
+  Rights,
+  TabLabel,
+  Track,
+  TrackKey,
 } from '../../scripts/content/schema';
 
 /** dist/content/manifest.json */
@@ -18,7 +31,7 @@ export interface ContentManifest {
   schemaVersion: number;
   contentVersion: string;
   generatedAt: string;
-  /** 콘텐츠 기준일 (YYYY-MM-DD) */
+  /** 법령 기준 (예: "2026.11") */
   baseDate: string;
   minAppVersion: string;
   files: Record<string, string>;
@@ -30,6 +43,6 @@ export interface ContentSnapshot {
   bundle: ContentBundle;
   manifest: ContentManifest;
   origin: ContentOrigin;
-  /** 원격 저장소를 마지막으로 확인한 시각 (ISO). 한 번도 확인하지 않았으면 null */
+  /** 원격 저장소를 마지막으로 확인한 시각 (ISO). 원격 갱신은 꺼져 있어 항상 null */
   lastCheckedAt: string | null;
 }

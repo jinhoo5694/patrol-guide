@@ -1,3 +1,4 @@
+import { keepAll } from './keepAll';
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTheme } from '../theme';
@@ -46,7 +47,7 @@ export function ListItem({
           <View style={[styles.marks, { gap: spacing.xs }]}>{marks}</View>
         ) : null}
         <Text style={[typography.bodyStrong, { color: colors.text }]}>
-          {title}
+          {keepAll(title)}
         </Text>
         {summary ? (
           <Text style={[typography.body, { color: colors.textSecondary }]}>

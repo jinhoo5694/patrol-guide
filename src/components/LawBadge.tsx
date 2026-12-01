@@ -1,6 +1,5 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { appConfig, type LevelTone } from '../config/app.config';
-import { ko } from '../strings/ko';
 import { useTheme, type ColorTokens } from '../theme';
 import { Icon, type IconName } from './Icon';
 
@@ -22,18 +21,21 @@ const toneIcon: Record<LevelTone, IconName> = {
 };
 
 /**
- * 중요도 표시 (화면 설계 5장). 색만으로 구분하지 않고 아이콘 + 글자를 함께 씁니다.
+ * 처벌 배지: 형사(빨강) / 과태료(노랑) / 안내(파랑).
+ * 색만으로 구분하지 않도록 아이콘과 글자를 함께 씁니다.
  */
-export function LevelBadge({ level }: { level: string }) {
+export function LawBadge({
+  badge,
+  text,
+}: {
+  badge: 'criminal' | 'fine' | 'info';
+  text: string;
+}) {
   const { colors, typography, radius, spacing } = useTheme();
-  const config = appConfig.updateLevels.find(l => l.key === level);
-  const tone = config?.tone ?? 'info';
-  const label = config?.label ?? level;
+  const tone = appConfig.lawBadgeTones[badge];
   const { fg, bg } = toneColors(tone, colors);
   return (
     <View
-      accessible
-      accessibilityLabel={ko.a11y.level(label)}
       style={[
         styles.badge,
         {
@@ -44,9 +46,9 @@ export function LevelBadge({ level }: { level: string }) {
         },
       ]}
     >
-      <Icon name={toneIcon[tone]} size={16} color={fg} />
+      <Icon name={toneIcon[tone]} size={15} color={fg} />
       <Text style={[typography.caption, styles.text, { color: fg }]}>
-        {label}
+        {text}
       </Text>
     </View>
   );
@@ -57,9 +59,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     alignSelf: 'flex-start',
-    paddingVertical: 2,
+    paddingVertical: 3,
+    maxWidth: '100%',
   },
   text: {
     fontWeight: '700',
+    flexShrink: 1,
   },
 });

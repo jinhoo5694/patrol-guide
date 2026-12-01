@@ -1,20 +1,23 @@
 import type { NavigatorScreenParams } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import type { TrackKey } from '../content/types';
 
 export type TabParamList = {
   Home: undefined;
-  Search: undefined;
-  News: undefined;
-  Favorites: undefined;
-  Settings: undefined;
+  Compare: undefined;
+  Calculator: undefined;
+  Rights: undefined;
 };
 
 export type RootStackParamList = {
   Tabs: NavigatorScreenParams<TabParamList>;
-  CategoryList: undefined;
-  SituationList: { categoryId: string };
-  SituationDetail: { situationId: string };
-  UpdateDetail: { updateId: string };
+  /** 분야가 여러 개일 때 분야 홈 */
+  Domain: { domainId: string };
+  Crime: { crimeId: string; tab?: TrackKey };
+  Form: { formId: string };
+  AllForms: undefined;
+  Search: undefined;
+  Settings: undefined;
 };
 
 export type RootScreenProps<T extends keyof RootStackParamList> =

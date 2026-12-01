@@ -1,4 +1,4 @@
-import Svg, { Circle, Path } from 'react-native-svg';
+import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
 /**
  * 앱에서 쓰는 단순 선 아이콘 (24×24 기준). 아이콘 세트는 아직 정하지 않아서
@@ -7,15 +7,27 @@ import Svg, { Circle, Path } from 'react-native-svg';
 export type IconName =
   | 'home'
   | 'search'
-  | 'news'
-  | 'star'
-  | 'starFilled'
   | 'settings'
   | 'back'
   | 'chevronRight'
+  | 'chevronDown'
   | 'alert'
   | 'clock'
-  | 'info';
+  | 'info'
+  | 'table'
+  | 'document'
+  | 'checkOn'
+  | 'checkOff'
+  | 'close'
+  | 'shield';
+
+type Stroke = {
+  stroke: string;
+  strokeWidth: number;
+  strokeLinecap: 'round';
+  strokeLinejoin: 'round';
+  fill: string;
+};
 
 export function Icon({
   name,
@@ -26,33 +38,21 @@ export function Icon({
   size?: number;
   color: string;
 }) {
-  const stroke = {
+  const s: Stroke = {
     stroke: color,
     strokeWidth: 2,
-    strokeLinecap: 'round' as const,
-    strokeLinejoin: 'round' as const,
+    strokeLinecap: 'round',
+    strokeLinejoin: 'round',
     fill: 'none',
   };
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24">
-      {renderIcon(name, stroke, color)}
+      {renderIcon(name, s, color)}
     </Svg>
   );
 }
 
-function renderIcon(
-  name: IconName,
-  s: {
-    stroke: string;
-    strokeWidth: number;
-    strokeLinecap: 'round';
-    strokeLinejoin: 'round';
-    fill: string;
-  },
-  color: string,
-) {
-  const star =
-    'M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z';
+function renderIcon(name: IconName, s: Stroke, color: string) {
   switch (name) {
     case 'home':
       return (
@@ -68,17 +68,6 @@ function renderIcon(
           <Path d="M15 15l5 5" {...s} />
         </>
       );
-    case 'news':
-      return (
-        <>
-          <Path d="M4 10v4a1 1 0 0 0 1 1h2l6 4V5L7 9H5a1 1 0 0 0-1 1z" {...s} />
-          <Path d="M17 9a4 4 0 0 1 0 6" {...s} />
-        </>
-      );
-    case 'star':
-      return <Path d={star} {...s} />;
-    case 'starFilled':
-      return <Path d={star} {...s} fill={color} />;
     case 'settings':
       return (
         <>
@@ -93,6 +82,8 @@ function renderIcon(
       return <Path d="M15 5l-7 7 7 7" {...s} />;
     case 'chevronRight':
       return <Path d="M9 5l7 7-7 7" {...s} />;
+    case 'chevronDown':
+      return <Path d="M6 9l6 6 6-6" {...s} />;
     case 'alert':
       return (
         <>
@@ -113,6 +104,46 @@ function renderIcon(
           <Circle cx={12} cy={12} r={8.5} {...s} />
           <Path d="M12 11v5M12 8h.01" {...s} />
         </>
+      );
+    case 'table':
+      return (
+        <>
+          <Rect x={3.5} y={4} width={17} height={16} rx={2} {...s} />
+          <Path d="M3.5 9.5h17M9.5 9.5V20" {...s} />
+        </>
+      );
+    case 'document':
+      return (
+        <>
+          <Path
+            d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"
+            {...s}
+          />
+          <Path d="M14 3v5h5M9 13h6M9 17h6" {...s} />
+        </>
+      );
+    case 'checkOn':
+      return (
+        <>
+          <Rect
+            x={3.5}
+            y={3.5}
+            width={17}
+            height={17}
+            rx={3}
+            {...s}
+            fill={color}
+          />
+          <Path d="M7.5 12.5l3 3 6-6.5" {...s} stroke="#FFFFFF" />
+        </>
+      );
+    case 'checkOff':
+      return <Rect x={3.5} y={3.5} width={17} height={17} rx={3} {...s} />;
+    case 'close':
+      return <Path d="M6 6l12 12M18 6L6 18" {...s} />;
+    case 'shield':
+      return (
+        <Path d="M12 21.5s8-4 8-10V5l-8-3-8 3v6.5c0 6 8 10 8 10z" {...s} />
       );
   }
 }
