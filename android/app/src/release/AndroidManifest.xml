@@ -1,0 +1,11 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!--
+      출시용 빌드는 완전 오프라인입니다 (추진계획 보안 대책 ③ "100% 로컬 오프라인").
+      main 매니페스트와 라이브러리가 선언한 인터넷 권한까지 모두 지웁니다.
+      debug 빌드는 개발 서버(Metro) 연결 때문에 인터넷 권한을 유지합니다.
+    -->
+    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />
+</manifest>
