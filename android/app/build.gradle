@@ -93,8 +93,8 @@ android {
         applicationId "com.patrolguide"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0"
+        versionCode 2
+        versionName "1.0.0"
     }
     signingConfigs {
         debug {
@@ -103,15 +103,23 @@ android {
             keyAlias 'androiddebugkey'
             keyPassword 'android'
         }
+        // 출시용 서명 키. 키 파일과 비밀번호는 저장소 밖(사용자 폴더의 .gradle/gradle.properties)에만 둡니다.
+        // 값이 없으면 출시용 APK는 서명되지 않은 채로 만들어져 설치되지 않습니다 (공개 디버그 키로 내보내는 사고 방지).
+        if (project.hasProperty('PATROL_RELEASE_STORE_FILE')) {
+            release {
+                storeFile file(PATROL_RELEASE_STORE_FILE)
+                storePassword PATROL_RELEASE_STORE_PASSWORD
+                keyAlias PATROL_RELEASE_KEY_ALIAS
+                keyPassword PATROL_RELEASE_KEY_PASSWORD
+            }
+        }
     }
     buildTypes {
         debug {
             signingConfig signingConfigs.debug
         }
         release {
-            // Caution! In production, you need to generate your own keystore file.
-            // see https://reactnative.dev/docs/signed-apk-android.
-            signingConfig signingConfigs.debug
+            signingConfig project.hasProperty('PATROL_RELEASE_STORE_FILE') ? signingConfigs.release : null
             minifyEnabled enableProguardInReleaseBuilds
             proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
         }
