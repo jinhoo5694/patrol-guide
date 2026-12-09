@@ -2,6 +2,7 @@ import { keepAll } from '../components/keepAll';
 import { useState } from 'react';
 import {
   Image,
+  Modal,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -11,32 +12,31 @@ import {
 } from 'react-native';
 import { Card } from '../components/Card';
 import { StatusView } from '../components/StatusView';
-import { TopBar } from '../components/TopBar';
+import { HeaderButton, TopBar } from '../components/TopBar';
+import { ZoomImage } from '../components/ZoomImage';
 import { appConfig } from '../config/app.config';
 import { useContent } from '../content/ContentProvider';
 import { findForm } from '../content/selectors';
+import type { FormExample } from '../content/types';
 import type { RootScreenProps } from '../navigation/types';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ko } from '../strings/ko';
 import { useTheme } from '../theme';
 import { Screen } from './Screen';
 
-type Mode = 'example' | 'blank' | 'image';
-
 /**
- * 서류 보기 (3단계): 작성 예시(가상 사례) / 빈 서식 / (있으면) 예시 이미지 전환,
- * 글자 확대, 작성 요건·핵심 기재 포인트. 인쇄·공유는 넣지 않습니다.
+ * 서류 보기 (3단계): 작성 예시(가상 사례) 표 + 글자 확대, 예시 서류 그림(누르면 크게 보기),
+ * 작성 요건·핵심 기재 포인트. 인쇄·공유는 넣지 않습니다.
  */
 export function FormScreen({ route }: RootScreenProps<'Form'>) {
-  const { colors, typography, spacing, radius, touch } = useTheme();
+  const { colors, typography, spacing, radius } = useTheme();
   const { bundle } = useContent();
   const form = findForm(bundle, route.params.formId);
   const sizes = appConfig.formFontSizes;
   const [sizeIdx, setSizeIdx] = useState(
     Math.max(0, sizes.indexOf(appConfig.formFontSizeDefault)),
   );
-  const [mode, setMode] = useState<Mode>(
-    form && form.rows.length === 0 ? 'image' : 'example',
-  );
+  const [viewing, setViewing] = useState<FormExample | null>(null);
   const { width } = useWindowDimensions();
 
   if (!form) {
@@ -49,16 +49,6 @@ export function FormScreen({ route }: RootScreenProps<'Form'>) {
   }
 
   const fontSize = sizes[sizeIdx];
-  const modes: { key: Mode; label: string }[] = [
-    ...(form.rows.length
-      ? [
-          { key: 'example' as Mode, label: ko.form.modeExample },
-          { key: 'blank' as Mode, label: ko.form.modeBlank },
-        ]
-      : []),
-    ...(form.image ? [{ key: 'image' as Mode, label: ko.form.modeImage }] : []),
-  ];
-
   return (
     <Screen>
       <TopBar title={form.title} />
@@ -73,55 +63,7 @@ export function FormScreen({ route }: RootScreenProps<'Form'>) {
 
         {/* 보기 전환 + 글자 크기 */}
         <View style={[styles.toolbar, { gap: spacing.sm }]}>
-          {modes.length > 1 ? (
-            <View
-              style={[
-                styles.toggle,
-                {
-                  backgroundColor: colors.surfaceAlt,
-                  borderRadius: radius.md,
-                  padding: spacing.xs,
-                },
-              ]}
-            >
-              {modes.map(m => {
-                const active = m.key === mode;
-                return (
-                  <Pressable
-                    key={m.key}
-                    onPress={() => setMode(m.key)}
-                    accessibilityRole="tab"
-                    accessibilityState={{ selected: active }}
-                    style={[
-                      styles.toggleBtn,
-                      {
-                        minHeight: touch.min - 4,
-                        borderRadius: radius.md - 2,
-                        paddingHorizontal: spacing.sm,
-                        backgroundColor: active
-                          ? colors.surface
-                          : colors.surfaceAlt,
-                      },
-                    ]}
-                  >
-                    <Text
-                      maxFontSizeMultiplier={1.3}
-                      style={[
-                        typography.caption,
-                        styles.bold,
-                        {
-                          color: active ? colors.primary : colors.textSecondary,
-                        },
-                      ]}
-                    >
-                      {m.label}
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            </View>
-          ) : null}
-          {mode !== 'image' ? (
+          {form.rows.length ? (
             <View style={[styles.row, { gap: spacing.xs }]}>
               <ZoomButton
                 label={ko.form.zoomOut}
@@ -141,9 +83,7 @@ export function FormScreen({ route }: RootScreenProps<'Form'>) {
           ) : null}
         </View>
 
-        {mode === 'image' && form.image ? (
-          <FormImage file={form.image} width={width - spacing.lg * 2} />
-        ) : (
+        {form.rows.length ? (
           <View
             style={[
               styles.paper,
@@ -171,7 +111,7 @@ export function FormScreen({ route }: RootScreenProps<'Form'>) {
                   { color: colors.textSecondary },
                 ]}
               >
-                {mode === 'example' ? ko.form.badgeExample : ko.form.badgeBlank}
+                {ko.form.badgeExample}
               </Text>
             </View>
             {form.rows.map((r, i) => (
@@ -208,19 +148,22 @@ export function FormScreen({ route }: RootScreenProps<'Form'>) {
                     style={{
                       fontSize,
                       lineHeight: fontSize * 1.5,
-                      color:
-                        mode === 'example'
-                          ? colors.primary
-                          : colors.textSecondary,
+                      color: colors.primary,
                     }}
                   >
-                    {mode === 'example' ? r.ex : r.bl || ko.form.blankCell}
+                    {r.ex}
                   </Text>
                 </View>
               </View>
             ))}
           </View>
-        )}
+        ) : null}
+
+        <Examples
+          examples={form.examples}
+          width={width - spacing.lg * 2}
+          onOpen={setViewing}
+        />
 
         {form.requirements.length ? (
           <Card title={ko.form.requirementsTitle}>
@@ -233,6 +176,7 @@ export function FormScreen({ route }: RootScreenProps<'Form'>) {
           </Card>
         ) : null}
       </ScrollView>
+      <ExampleViewer example={viewing} onClose={() => setViewing(null)} />
     </Screen>
   );
 }
@@ -296,37 +240,168 @@ function Bullets({ items }: { items: string[] }) {
   );
 }
 
-/** 예시 이미지 (dist/content/assets/forms/). 이미지가 생기면 확대 보기를 붙입니다. */
-function FormImage({ file, width }: { file: string; width: number }) {
-  const { colors, typography } = useTheme();
-  const source = formImages[file];
-  if (!source) {
-    return (
-      <Text style={[typography.body, { color: colors.textSecondary }]}>
-        {ko.form.notFound}
-      </Text>
-    );
-  }
-  const resolved = Image.resolveAssetSource(source);
-  const ratio =
-    resolved?.width && resolved?.height
-      ? resolved.height / resolved.width
-      : 1.414;
+/**
+ * 서류 예시 그림 목록. npm run content 가 content/forms/*.yaml 의 examples 를 보고
+ * dist/content/formImages.js 를 만들어 줍니다 (그림 파일 + yaml 한 줄이면 됨).
+ */
+const formImages: Record<
+  string,
+  number
+> = require('../../dist/content/formImages.js');
+
+/** 예시 서류 (형 HTML의 '추후 예시 서류 첨부 공간'). 그림을 누르면 크게 봅니다. */
+function Examples({
+  examples,
+  width,
+  onOpen,
+}: {
+  examples: FormExample[];
+  width: number;
+  onOpen: (x: FormExample) => void;
+}) {
+  const { colors, typography, spacing, radius } = useTheme();
+  const shown = examples.filter(x => formImages[x.file]);
   return (
-    <Image
-      source={source}
-      style={{ width, height: width * ratio }}
-      resizeMode="contain"
-      accessibilityIgnoresInvertColors
-    />
+    <Card title={ko.form.examplesTitle}>
+      {shown.length === 0 ? (
+        <View
+          style={[
+            styles.empty,
+            {
+              borderColor: colors.border,
+              borderRadius: radius.md,
+              padding: spacing.lg,
+            },
+          ]}
+        >
+          <Text
+            style={[
+              typography.caption,
+              styles.center,
+              { color: colors.textSecondary },
+            ]}
+          >
+            {ko.form.examplesEmpty}
+          </Text>
+        </View>
+      ) : (
+        <View style={{ gap: spacing.lg }}>
+          {shown.map(x => {
+            const source = formImages[x.file];
+            const resolved = Image.resolveAssetSource(source);
+            const ratio =
+              resolved?.width && resolved?.height
+                ? resolved.height / resolved.width
+                : 1.414;
+            // 카드 안쪽 폭 (카드 여백 양쪽 + 테두리)
+            const w = width - spacing.md * 2 - 2;
+            return (
+              <Pressable
+                key={x.file}
+                onPress={() => onOpen(x)}
+                accessibilityRole="imagebutton"
+                accessibilityLabel={`${ko.form.examplesTitle} ${x.caption}`}
+                accessibilityHint={ko.form.examplesOpen}
+                style={{ gap: spacing.xs }}
+              >
+                {x.caption ? (
+                  <Text
+                    style={[
+                      typography.caption,
+                      { color: colors.textSecondary },
+                    ]}
+                  >
+                    {x.caption}
+                  </Text>
+                ) : null}
+                <Image
+                  source={source}
+                  style={[
+                    styles.thumb,
+                    {
+                      width: w,
+                      height: w * ratio,
+                      borderColor: colors.border,
+                      borderRadius: radius.sm,
+                    },
+                  ]}
+                  resizeMode="contain"
+                  accessibilityIgnoresInvertColors
+                />
+              </Pressable>
+            );
+          })}
+        </View>
+      )}
+    </Card>
   );
 }
 
-/**
- * 서류 예시 이미지 목록. Metro는 require 경로를 미리 알아야 해서,
- * 이미지를 추가하면 여기에도 한 줄 추가합니다. (아직 이미지 없음)
- */
-const formImages: Record<string, number> = {};
+/** 예시 서류 크게 보기 (축소 / 맞춤 / 확대) */
+function ExampleViewer({
+  example,
+  onClose,
+}: {
+  example: FormExample | null;
+  onClose: () => void;
+}) {
+  const { colors, typography, spacing } = useTheme();
+  const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
+  const source = example ? formImages[example.file] : undefined;
+  return (
+    <Modal
+      visible={!!example && !!source}
+      animationType="slide"
+      onRequestClose={onClose}
+      statusBarTranslucent
+    >
+      <View style={[styles.flex, { backgroundColor: colors.background }]}>
+        <View
+          style={[
+            styles.row,
+            styles.viewerBar,
+            {
+              paddingTop: insets.top,
+              paddingHorizontal: spacing.lg,
+              borderBottomColor: colors.border,
+              backgroundColor: colors.surface,
+              gap: spacing.sm,
+            },
+          ]}
+        >
+          <Text
+            numberOfLines={2}
+            style={[typography.bodyStrong, styles.flex, { color: colors.text }]}
+          >
+            {ko.form.examplesTitle}
+            {example?.caption ? ` · ${example.caption}` : ''}
+          </Text>
+          <HeaderButton
+            icon="close"
+            label={ko.common.close}
+            onPress={onClose}
+          />
+        </View>
+        {source ? (
+          <ScrollView
+            contentContainerStyle={{
+              padding: spacing.lg,
+              paddingBottom: insets.bottom + spacing.lg,
+            }}
+          >
+            <ZoomImage
+              key={example?.file}
+              source={source}
+              label={example?.caption ?? ko.form.examplesTitle}
+              fitWidth={width - spacing.lg * 2 - 2}
+            />
+          </ScrollView>
+        ) : null}
+      </View>
+    </Modal>
+  );
+}
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
@@ -341,10 +416,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  toggle: { flexDirection: 'row', flexShrink: 1 },
-  toggleBtn: { alignItems: 'center', justifyContent: 'center' },
   zoom: { alignItems: 'center', justifyContent: 'center', borderWidth: 1 },
   paper: { borderWidth: 1, overflow: 'hidden' },
+  empty: { borderWidth: 1, borderStyle: 'dashed' },
+  thumb: { borderWidth: StyleSheet.hairlineWidth },
+  viewerBar: { borderBottomWidth: StyleSheet.hairlineWidth, minHeight: 56 },
   formRow: { flexDirection: 'row', borderTopWidth: StyleSheet.hairlineWidth },
   formKey: { width: '32%', borderRightWidth: StyleSheet.hairlineWidth },
 });

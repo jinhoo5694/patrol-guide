@@ -2,8 +2,6 @@ import { useNavigation } from '@react-navigation/native';
 import { StyleSheet, Text, View } from 'react-native';
 import { Accordion, ListRow, Section } from '../../components/krds/List';
 import { RichText } from '../../components/RichText';
-import { useContent } from '../../content/ContentProvider';
-import { recentAmendments } from '../../content/selectors';
 import type { Domain } from '../../content/types';
 import { ko } from '../../strings/ko';
 import { useTheme } from '../../theme';
@@ -15,23 +13,21 @@ import { useTheme } from '../../theme';
 export function DomainHome({ domain }: { domain: Domain }) {
   const { colors, typography, spacing, fonts } = useTheme();
   const navigation = useNavigation();
-  const { bundle } = useContent();
-  const amendments = recentAmendments(domain);
   const tools = [
     {
       label: ko.home.toolCompare,
       go: () => navigation.navigate('Tabs', { screen: 'Compare' }),
     },
     {
-      label: ko.home.toolCalc,
-      go: () => navigation.navigate('Tabs', { screen: 'Calculator' }),
+      label: ko.home.toolShelter,
+      go: () => navigation.navigate('Tabs', { screen: 'Shelter' }),
     },
     {
-      label: ko.home.toolRights,
-      go: () => navigation.navigate('Tabs', { screen: 'Rights' }),
+      label: ko.home.toolTypeDocs,
+      go: () => navigation.navigate('Tabs', { screen: 'TypeDocs' }),
     },
     {
-      label: ko.home.toolAllForms(bundle.forms.length),
+      label: ko.home.toolAllForms,
       go: () => navigation.navigate('AllForms'),
     },
   ];
@@ -87,16 +83,19 @@ export function DomainHome({ domain }: { domain: Domain }) {
         ))}
       </Section>
 
-      {amendments.length > 0 ? (
-        <Section title={ko.home.amendmentsTitle}>
-          {amendments.map((c, i) => (
+      {domain.amendments.length > 0 ? (
+        <Section title={domain.amendmentsTitle || ko.home.amendmentsTitle}>
+          {domain.amendments.map((a, i) => (
             <ListRow
-              key={c.id}
-              label={ko.home.amendmentRow(c.name)}
+              key={a.id}
+              label={a.title}
+              sub={a.summary}
               icon="alert"
               iconColor={colors.warning}
-              last={i === amendments.length - 1}
-              onPress={() => navigation.navigate('Crime', { crimeId: c.id })}
+              last={i === domain.amendments.length - 1}
+              onPress={() =>
+                navigation.navigate('Amendment', { amendmentId: a.id })
+              }
             />
           ))}
         </Section>

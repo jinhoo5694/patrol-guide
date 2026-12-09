@@ -4,26 +4,26 @@
 import type { ContentBundle } from '../../scripts/content/schema';
 
 export type {
+  Amendment,
   CompareCell,
   CompareTable,
   ContentBundle,
   Crime,
-  DeadlineKey,
-  DeadlineTexts,
   Diagnosis,
   DocRef,
   Domain,
   Form,
+  FormExample,
   FormRow,
-  Holiday,
-  HolidayYear,
+  Intro,
   Law,
   LawBadge,
   Principle,
-  Rights,
+  Shelter,
   TabLabel,
   Track,
   TrackKey,
+  TypeDocs,
 } from '../../scripts/content/schema';
 
 /** dist/content/manifest.json */

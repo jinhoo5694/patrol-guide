@@ -8,6 +8,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 import { useTheme } from '../theme';
+import { Icon } from './Icon';
 
 /** 흰 카드 (제목 선택) */
 export function Card({
@@ -47,7 +48,10 @@ export function Card({
   );
 }
 
-/** 경고·안내 상자 (핵심 유의 등) */
+/**
+ * 경고·안내 상자 (핵심 유의 등). KRDS 안내 상자처럼 연한 바탕 + 둥근 모서리 + 앞머리 아이콘.
+ * (왼쪽 진한 띠는 쓰지 않습니다)
+ */
 export function NoticeBox({
   children,
   tone = 'warning',
@@ -56,21 +60,28 @@ export function NoticeBox({
   tone?: 'warning' | 'info';
 }) {
   const { colors, radius, spacing } = useTheme();
+  const warning = tone === 'warning';
   return (
     <View
       style={[
         styles.notice,
         {
-          backgroundColor:
-            tone === 'warning' ? colors.warningSoft : colors.primarySoft,
-          borderLeftColor: tone === 'warning' ? colors.warning : colors.primary,
+          backgroundColor: warning ? colors.warningSoft : colors.primarySoft,
           borderRadius: radius.md,
           padding: spacing.md,
           gap: spacing.sm,
         },
       ]}
     >
-      {children}
+      <View style={styles.noticeIcon}>
+        <Icon
+          name={warning ? 'alert' : 'info'}
+          size={20}
+          color={warning ? colors.warning : colors.primary}
+          innerColor={warning ? colors.warningSoft : colors.primarySoft}
+        />
+      </View>
+      <View style={[styles.flex, { gap: spacing.sm }]}>{children}</View>
     </View>
   );
 }
@@ -79,7 +90,8 @@ const styles = StyleSheet.create({
   card: {
     borderWidth: StyleSheet.hairlineWidth,
   },
-  notice: {
-    borderLeftWidth: 4,
-  },
+  notice: { flexDirection: 'row', alignItems: 'flex-start' },
+  /** 첫 줄 글자 높이에 맞춤 */
+  noticeIcon: { paddingTop: 2 },
+  flex: { flex: 1 },
 });

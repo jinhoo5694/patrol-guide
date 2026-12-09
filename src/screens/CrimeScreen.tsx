@@ -230,18 +230,32 @@ function Laws({
           <Text selectable style={[typography.body, { color: colors.text }]}>
             {l.tip}
           </Text>
-          <Pressable
-            onPress={() => onOpenForm(l.form)}
-            accessibilityRole="button"
-            style={[styles.row, { minHeight: touch.min, gap: spacing.xs }]}
-          >
-            <Icon name="document" size={20} color={colors.primary} />
+          {l.note ? (
             <Text
-              style={[typography.body, styles.bold, { color: colors.primary }]}
+              selectable
+              style={[typography.caption, { color: colors.textSecondary }]}
             >
-              {ko.crime.lawFormLink}
+              {l.note}
             </Text>
-          </Pressable>
+          ) : null}
+          {l.form ? (
+            <Pressable
+              onPress={() => onOpenForm(l.form)}
+              accessibilityRole="button"
+              style={[styles.row, { minHeight: touch.min, gap: spacing.xs }]}
+            >
+              <Icon name="document" size={20} color={colors.primary} />
+              <Text
+                style={[
+                  typography.body,
+                  styles.bold,
+                  { color: colors.primary },
+                ]}
+              >
+                {ko.crime.lawFormLink}
+              </Text>
+            </Pressable>
+          ) : null}
         </Card>
       ))}
     </View>

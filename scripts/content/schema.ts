@@ -7,7 +7,7 @@
 export const MIN_APP_VERSION = '0.0.1';
 
 /** content.json 구조 버전. 앱이 구조를 해석하는 방식이 바뀌면 올립니다. */
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 4;
 
 /** 예시 콘텐츠 표시. 실제 배포 전에는 모두 지워야 합니다. */
 export const EXAMPLE_MARKER = '[예시]';
@@ -20,14 +20,6 @@ export type LawBadge = (typeof LAW_BADGES)[number];
 export const TRACK_KEYS = ['unfiled', 'filed', 'laws'] as const;
 export type TrackKey = (typeof TRACK_KEYS)[number];
 
-/** 기한 계산기 카드 */
-export const DEADLINE_KEYS = [
-  'approval48',
-  'child72',
-  'child72Extended',
-] as const;
-export type DeadlineKey = (typeof DEADLINE_KEYS)[number];
-
 export const DOMAIN_KEYS = [
   'id',
   'order',
@@ -38,7 +30,12 @@ export const DOMAIN_KEYS = [
   'principlesSummary',
   'principles',
   'tabs',
+  'amendmentsTitle',
 ];
+export const INTRO_KEYS = ['maker', 'credits', 'button'];
+export const SHELTER_KEYS = ['title'];
+export const TYPEDOCS_KEYS = ['title', 'caption'];
+export const AMENDMENT_KEYS = ['id', 'order', 'crime', 'title', 'summary'];
 export const CRIME_KEYS = ['id', 'order', 'title', 'label', 'name', 'hint'];
 export const TRACK_FILE_KEYS = ['docs'];
 export const FORM_KEYS = [
@@ -50,7 +47,7 @@ export const FORM_KEYS = [
   'rows',
   'tips',
   'requirements',
-  'image',
+  'examples',
 ];
 
 export interface Principle {
@@ -85,7 +82,9 @@ export interface Law {
   badgeText: string;
   statute: string;
   tip: string;
-  /** 관련 서류 id */
+  /** (선택) 팁 아래 ※ 덧붙임 한 줄 */
+  note: string;
+  /** 관련 서류 id (빈 글자면 링크 없음) */
   form: string;
 }
 
@@ -127,19 +126,43 @@ export interface Diagnosis {
   empty: string;
 }
 
-export interface Rights {
-  title: string;
-  /** 본문 (첫 문단 + "- " 목록, 굵게는 **...**) */
+/** 첫 실행 안내 팝업 (intro.md) */
+export interface Intro {
+  /** 제작 기관 한 줄 */
+  maker: string;
+  credits: { role: string; names: string }[];
+  /** 본문 한 문단 */
   body: string;
-  sizes: { size: number; label: string }[];
-  defaultSize: number;
-  hotlines: string[];
+  /** 닫기 버튼 문구 */
+  button: string;
 }
 
-export interface DeadlineTexts {
+/** 홈 '최근 개정' 한 줄 (amendments/*.md). 누르면 본문만 보이는 화면이 열립니다. */
+export interface Amendment {
+  id: string;
+  order: number;
+  /** 관련 유형 id (crimes/ 의 _crime.md id) */
+  crime: string;
+  /** 목록 제목이자 화면 제목 (예: "가정폭력 핵심 유의") */
   title: string;
-  description: string;
-  cards: { key: DeadlineKey; title: string; note: string }[];
+  /** 목록 아래 줄 (예: "가정폭력방지법 출입·조사방해죄 신설 (’26.7.8. 시행)") */
+  summary: string;
+  /** 본문 (마크다운: ## 제목, - 목록, > 상자, | 표 |) */
+  body: string;
+}
+
+/** 임시숙소 신청 방법 (shelter.md) */
+export interface Shelter {
+  title: string;
+  /** 본문 (마크다운) */
+  body: string;
+}
+
+/** 유형별 서류 (typedocs.md + content/assets/typedocs/typedocs.png) */
+export interface TypeDocs {
+  title: string;
+  /** 그림 위 한 줄 설명 */
+  caption: string;
 }
 
 export interface Domain {
@@ -158,8 +181,15 @@ export interface Domain {
   crimes: Crime[];
   compare: CompareTable | null;
   diagnosis: Diagnosis | null;
-  rights: Rights | null;
-  deadlines: DeadlineTexts | null;
+  /** 임시숙소 신청 방법 (없으면 null) */
+  shelter: Shelter | null;
+  /** 유형별 서류 (없으면 null) */
+  typeDocs: TypeDocs | null;
+  intro: Intro | null;
+  /** 홈 '최근 개정' 구역 제목 (비어 있으면 앱 기본 문구) */
+  amendmentsTitle: string;
+  /** 홈 '최근 개정' 목록 (order 순). 비어 있으면 구역이 보이지 않음 */
+  amendments: Amendment[];
 }
 
 export interface FormRow {
@@ -167,8 +197,6 @@ export interface FormRow {
   k: string;
   /** 작성 예시 (가상 사례) */
   ex: string;
-  /** 빈 서식 */
-  bl: string;
 }
 
 export interface Form {
@@ -183,25 +211,19 @@ export interface Form {
   tips: string[];
   /** 작성 요건 (어떤 경우에 작성하는지) */
   requirements: string[];
-  /** 예시 이미지 (content/assets/forms/ 기준 파일 이름) */
-  image: string | null;
+  /** 예시 서류 그림 (작성 예시 아래 '예시 서류'에 차례로 보임) */
+  examples: FormExample[];
 }
 
-export interface Holiday {
-  date: string;
-  name: string;
-}
-
-export interface HolidayYear {
-  year: number;
-  /** 공휴일 자료를 마지막으로 확인한 날 */
-  updated: string;
-  days: Holiday[];
+export interface FormExample {
+  /** content/assets/forms/ 기준 경로 (예: warning/dv.png) */
+  file: string;
+  /** 그림 위 한 줄 (예: "가정폭력 · 교제폭력") */
+  caption: string;
 }
 
 export interface ContentBundle {
   schemaVersion: number;
   domains: Domain[];
   forms: Form[];
-  holidays: HolidayYear[];
 }

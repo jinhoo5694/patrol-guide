@@ -1,0 +1,23 @@
+id: stalking_urgent_notice
+order: 12
+title: 긴급응급조치 확인 및 통보서 (스토킹)
+subtitle: 위반 시 1년 이하 징역·1,000만원 이하 벌금 형사처벌 고지
+category: 스토킹 접수 시 필수
+rows:
+  - k: 통보 대상
+    ex: 긴급응급조치 대상자 홍길동 / 피해자 김미영
+  - k: 통보 조치 내용
+    ex: 2026. 12. 05. 23:20부로 1호(100m 접근금지), 2호(전기통신 금지) 긴급응급조치 결정·집행 통보.
+  - k: 위반 시 형사처벌 고지
+    ex: 정당한 사유 없이 불이행 시 스토킹처벌법 제20조 ③에 따라 1년 이하 징역 또는 1,000만원 이하 벌금(형사처벌·현행범 체포 대상)에 처해짐을 고지함.
+  - k: 수령 확인 서명
+    ex: 대상자 홍길동 (서명) / 피해자 김미영 (서명)
+tips:
+  - 스토킹 긴급응급조치 위반은 과태료가 아니라 형사처벌 대상임을 반드시 명확히 고지합니다.
+examples:
+  - file: stalking_urgent_notice/stalking-dating-1.png
+    caption: 스토킹 · 교제폭력 (1/2쪽)
+  - file: stalking_urgent_notice/stalking-dating-2.png
+    caption: 스토킹 · 교제폭력 (2/2쪽)
+  - file: stalking_urgent_notice/stalking-protect.png
+    caption: 긴급응급조치통지서 (보호대상자 교부용) · 스토킹

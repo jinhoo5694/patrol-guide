@@ -4,14 +4,15 @@
  * 형 시제품(「관계성범죄 지역경찰 업무 매뉴얼」)의 화면 문구는 그대로 옮겼습니다.
  */
 export const ko = {
-  /** 앱 이름은 아직 정하지 않았습니다 (가칭). */
-  appName: '현장 가이드',
+  /** 앱 안에서 쓰는 이름. 홈 화면 아이콘 아래 이름은 짧게 "경찰매뉴얼" (strings.xml app_name, iOS Info.plist) */
+  appName: '지역경찰 매뉴얼',
 
   tabs: {
     home: '홈',
-    compare: '비교',
-    calculator: '계산기',
-    rights: '권리고지',
+    compare: '범죄 비교',
+    shelter: '임시숙소',
+    typedocs: '유형별 서류',
+    settings: '설정',
   },
 
   common: {
@@ -32,12 +33,11 @@ export const ko = {
     principlesTitle: '공통 대응 6대 원칙',
     typesTitle: '범죄 유형',
     amendmentsTitle: '최근 개정',
-    amendmentRow: (name: string) => `${name} 핵심 유의`,
     toolsTitle: '현장 도구',
     toolCompare: '4대 범죄 비교',
-    toolCalc: '기한 계산기',
-    toolRights: '권리고지 큰글씨',
-    toolAllForms: (n: number) => `서류 양식 ${n}종`,
+    toolShelter: '임시숙소 신청 방법',
+    toolTypeDocs: '유형별 서류',
+    toolAllForms: '각종 서류 양식',
     domainsTitle: '분야',
   },
 
@@ -48,17 +48,23 @@ export const ko = {
     notFound: '이 유형을 찾을 수 없어요',
   },
 
+  amendment: {
+    notFound: '이 개정 내용을 찾을 수 없어요',
+    toc: '목차',
+    tocOpen: '목차 보기',
+    progress: '읽은 정도',
+  },
+
   form: {
-    allTitle: (n: number) => `표준 수사 서류 양식 (${n}종)`,
+    allTitle: '각종 서류 양식',
     allNotice:
-      '각 서류를 터치하면 가상 모범 작성 예시(홍길동)와 빈 표준 서식을 전환해 보실 수 있으며, 글자 확대도 가능합니다.',
+      '각 서류를 터치하면 작성 예시(가상사례)와 추후 예시 서류 첨부 공간, 핵심 기재 포인트를 확인하실 수 있습니다.',
     open: '양식 열기',
-    modeExample: '작성 예시 (가상사례)',
-    modeBlank: '빈 표준 서식',
-    modeImage: '예시 이미지',
+    examplesTitle: '예시 서류',
+    examplesEmpty:
+      '예시 서류 이미지 첨부 공간 (추후 실물 비식별화 예시 탑재란)',
+    examplesOpen: '누르면 크게 볼 수 있습니다',
     badgeExample: '가상 사례 모범 작성 예시 (홍길동·김미영 가상 인물)',
-    badgeBlank: '표준 빈 서식 (현장 작성 참고용)',
-    blankCell: '(현장 기재란)',
     tipsTitle: '현장 핵심 기재 포인트',
     requirementsTitle: '작성 요건',
     zoomOut: 'A-',
@@ -68,37 +74,29 @@ export const ko = {
     notFound: '이 서류를 찾을 수 없어요',
   },
 
-  calc: {
-    inputLabel: '조치 시행 일시',
-    setNow: '현재 시각으로 맞추기',
-    date: '날짜',
-    hour: '시',
-    minute: '분',
-    prevDay: '하루 전',
-    nextDay: '하루 뒤',
-    extensionIncluded: '72시간 안의 토요일·공휴일',
-    extensionNotApplicable:
-      '72시간 안에 토요일·공휴일이 없어 연장 대상이 아닙니다.',
-    noHolidayData: (years: number[]) =>
-      `${years.join('·')}년 공휴일 정보 없음 — 연장 마감을 계산하지 않습니다.`,
-    holidaySource: (years: string, updated: string) =>
-      `공휴일 자료: ${years}년 (확인 ${updated})`,
-    disclaimer: '참고용 계산입니다. 실제 기한은 반드시 확인하세요.',
+  typedocs: {
+    zoomOut: '축소 -',
+    zoomFit: '맞춤',
+    zoomIn: '확대 +',
+    zoomOutLabel: '그림 축소',
+    zoomFitLabel: '화면 폭에 맞춤',
+    zoomInLabel: '그림 확대',
+    zoomLevel: (pct: number) => `${pct}%`,
+    notFound: '유형별 서류 그림이 없어요',
   },
 
   search: {
     resultCount: (n: number) => `검색 결과 ${n}건`,
     noResult:
-      '일치하는 항목이 없습니다. (예: 가정폭력, 긴급임시조치, 경고장, 48시간, 사실혼)',
-    toolCalcTitle: '48시간 · 72시간 기한 계산기',
-    toolCalcMeta:
-      '긴급임시조치·긴급응급조치 48시간 청구, 아동학대 72시간 분리 계산',
-    toolRightsTitle: '피해자 권리고지 큰글씨 화면',
-    toolRightsMeta: '1366, 해바라기센터, 범죄피해자 안전조치 큰글씨 안내',
+      '일치하는 항목이 없습니다. (예: 가정폭력, 긴급임시조치, 경고장, 임시숙소, 사실혼)',
+    toolAllFormsMeta: '서류 작성 예시 · 핵심 기재 포인트',
+    toolShelterMeta: '범죄피해자 임시숙소 지원 절차 및 신청 안내',
+    toolTypeDocsMeta: '가정폭력 아동학대 스토킹 교제폭력 PDA 킥스 타부서 인계',
     toolCompareTitle: '4대 관계성범죄 한눈에 비교표',
     toolCompareMeta: '과태료 vs 형사처벌, 현장조사 방해, 반의사불벌 여부 비교',
-    tagTool: '도구',
+    tagTool: '현장 도구',
     tagCompare: '비교',
+    tagAmendment: '최근 개정',
   },
 
   settings: {
@@ -110,6 +108,7 @@ export const ko = {
     lawBase: '법령 기준',
     contentVersion: '콘텐츠 버전',
     offline: '이 앱은 인터넷 연결 없이 동작합니다.',
+    introRow: '제작 안내',
   },
 
   status: {

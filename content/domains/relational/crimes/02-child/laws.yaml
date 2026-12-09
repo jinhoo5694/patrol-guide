@@ -15,10 +15,10 @@
   badgeText: 5년 이하 징역 등
   statute: 아동학대처벌법 제61조 ①
   tip: 경찰·아동학대전담공무원을 폭행·협박·위계·위력으로 방해 시 현행범 체포 적극 검토.
+  note: ※ 동법 제63조 ① 1,000만원 이하 과태료 / 정당한 사유 없이 현장조사를 거부한 경우
   form: arrest_report
 - name: ④ 신고자 비밀보장 및 즉각분리
   badge: info
   badgeText: 필수 현장 수칙
   statute: 아동학대처벌법 제10조의3 · 제12조
   tip: 신고의무자 신원 절대 비공개. 연 2회 이상 반복 신고 등 재학대 우려 시 전담공무원과 즉각분리 협의.
-  form: child_assessment

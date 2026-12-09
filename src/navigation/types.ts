@@ -5,8 +5,9 @@ import type { TrackKey } from '../content/types';
 export type TabParamList = {
   Home: undefined;
   Compare: undefined;
-  Calculator: undefined;
-  Rights: undefined;
+  Shelter: undefined;
+  TypeDocs: undefined;
+  Settings: undefined;
 };
 
 export type RootStackParamList = {
@@ -14,10 +15,11 @@ export type RootStackParamList = {
   /** 분야가 여러 개일 때 분야 홈 */
   Domain: { domainId: string };
   Crime: { crimeId: string; tab?: TrackKey };
+  /** 홈 '최근 개정' 한 줄의 본문 */
+  Amendment: { amendmentId: string };
   Form: { formId: string };
   AllForms: undefined;
   Search: undefined;
-  Settings: undefined;
 };
 
 export type RootScreenProps<T extends keyof RootStackParamList> =

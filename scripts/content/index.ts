@@ -15,44 +15,49 @@ import path from 'node:path';
 import matter from 'gray-matter';
 import YAML from 'yaml';
 import {
+  AMENDMENT_KEYS,
   CRIME_KEYS,
-  DEADLINE_KEYS,
   DOMAIN_KEYS,
   EXAMPLE_MARKER,
   FORM_KEYS,
+  INTRO_KEYS,
+  SHELTER_KEYS,
+  TYPEDOCS_KEYS,
   LAW_BADGES,
   MIN_APP_VERSION,
   SCHEMA_VERSION,
   TRACK_FILE_KEYS,
   TRACK_KEYS,
+  type Amendment,
   type CompareCell,
   type CompareTable,
   type ContentBundle,
   type Crime,
-  type DeadlineKey,
-  type DeadlineTexts,
   type Diagnosis,
   type DocRef,
   type Domain,
   type Form,
+  type FormExample,
   type FormRow,
-  type HolidayYear,
+  type Intro,
   type Law,
   type LawBadge,
   type Principle,
-  type Rights,
+  type Shelter,
   type TabLabel,
   type Track,
   type TrackKey,
+  type TypeDocs,
 } from './schema';
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const CONTENT_DIR = path.join(ROOT, 'content');
 const DOMAINS_DIR = path.join(CONTENT_DIR, 'domains');
 const FORMS_DIR = path.join(CONTENT_DIR, 'forms');
-const HOLIDAYS_DIR = path.join(CONTENT_DIR, 'holidays');
 const ASSETS_DIR = path.join(CONTENT_DIR, 'assets');
 const FORM_ASSETS_DIR = path.join(ASSETS_DIR, 'forms');
+/** 유형별 서류 그림: 이 이름 그대로 바꿔 넣습니다 (앱이 이 경로를 직접 읽음). */
+const TYPEDOCS_IMAGE = path.join(ASSETS_DIR, 'typedocs', 'typedocs.png');
 const OUT_DIR = path.join(ROOT, 'dist', 'content');
 
 // ───────────────────────── 문제 기록 ─────────────────────────
@@ -194,16 +199,6 @@ function listDir(dir: string): fs.Dirent[] {
 }
 
 // ───────────────────────── 값 검사 도우미 ─────────────────────────
-
-const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
-
-function isValidDate(s: string): boolean {
-  if (!DATE_RE.test(s)) {
-    return false;
-  }
-  const d = new Date(`${s}T00:00:00Z`);
-  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s;
-}
 
 function obj(src: Source): Record<string, unknown> {
   return Array.isArray(src.data) ? {} : src.data;
@@ -477,44 +472,50 @@ function readForms(): Form[] {
     const rows: FormRow[] = objList(src, d.rows, 'rows').map((r, i) => ({
       k: itemStr(src, r, 'k', `rows ${i + 1}번째 항목`),
       ex: itemStr(src, r, 'ex', `rows ${i + 1}번째 항목`, true),
-      bl: itemStr(src, r, 'bl', `rows ${i + 1}번째 항목`, true),
     }));
-    let image: string | null = null;
-    if (d.image !== undefined && d.image !== null && d.image !== '') {
-      image = str(src, d, 'image', 'warning-example.png');
-      const target = path.resolve(FORM_ASSETS_DIR, image);
+    const examples: FormExample[] = [];
+    (d.examples === undefined || d.examples === null
+      ? []
+      : objList(src, d.examples, 'examples')
+    ).forEach((x, i) => {
+      const where = `examples ${i + 1}번째 그림`;
+      const file = itemStr(src, x, 'file', where);
+      const caption = itemStr(src, x, 'caption', where, true);
+      if (!file) {
+        return;
+      }
+      const target = path.resolve(FORM_ASSETS_DIR, file);
       if (!target.startsWith(FORM_ASSETS_DIR + path.sep)) {
         error(
           abs,
-          lineOf(src, 'image'),
-          `이미지 경로 "${image}"가 content/assets/forms/ 밖을 가리킵니다.`,
-          '파일 이름만 적으세요.',
+          lineOf(src, file),
+          `${where} "${file}"가 content/assets/forms/ 밖을 가리킵니다.`,
+          '서류id/파일이름.png 처럼 적으세요.',
         );
-        image = null;
+      } else if (!/[.](png|jpe?g)$/i.test(file)) {
+        error(
+          abs,
+          lineOf(src, file),
+          `${where} "${file}"는 png 또는 jpg 여야 합니다.`,
+          'pdf는 쪽마다 png로 바꿔서 넣으세요.',
+        );
       } else if (!fs.existsSync(target)) {
         error(
           abs,
-          lineOf(src, 'image'),
-          `이미지 "${image}"를 찾을 수 없습니다.`,
-          `content/assets/forms/${image} 위치에 파일을 넣거나 이름을 맞추세요.`,
+          lineOf(src, file),
+          `${where} "${file}"를 찾을 수 없습니다.`,
+          `content/assets/forms/${file} 위치에 파일을 넣거나 이름을 맞추세요.`,
         );
-        image = null;
-      } else if (!/\.(png|jpe?g|webp)$/i.test(image)) {
-        error(
-          abs,
-          lineOf(src, 'image'),
-          `이미지 "${image}"는 png, jpg, webp 형식이어야 합니다.`,
-          '이미지 형식을 바꾸세요.',
-        );
-        image = null;
+      } else {
+        examples.push({ file, caption });
       }
-    }
-    if (rows.length === 0 && !image) {
+    });
+    if (rows.length === 0 && examples.length === 0) {
       error(
         abs,
         1,
-        '항목 표(rows)도 예시 이미지(image)도 없습니다.',
-        'rows 또는 image 중 하나 이상을 적으세요.',
+        '항목 표(rows)도 예시 서류(examples)도 없습니다.',
+        'rows 또는 examples 중 하나 이상을 적으세요.',
       );
     }
     forms.push({
@@ -526,7 +527,7 @@ function readForms(): Form[] {
       rows,
       tips: strList(src, d, 'tips', '["기재 포인트"]'),
       requirements: strList(src, d, 'requirements', '["작성 요건"]'),
-      image,
+      examples,
     });
   }
   return forms.sort((a, b) => a.order - b.order || a.id.localeCompare(b.id));
@@ -600,7 +601,8 @@ function readLaws(abs: string, formIds: Set<string>): Law[] {
         `${LAW_BADGES.join(', ')} 중 하나로 적으세요. (형사 / 과태료 / 안내)`,
       );
     }
-    const form = itemStr(src, x, 'form', where);
+    // 관련 서류는 없어도 됩니다 (없으면 '관련 서류 보기' 링크가 보이지 않음).
+    const form = itemStr(src, x, 'form', where, true);
     if (form && !formIds.has(form)) {
       error(
         abs,
@@ -615,6 +617,7 @@ function readLaws(abs: string, formIds: Set<string>): Law[] {
       badgeText: itemStr(src, x, 'badgeText', where),
       statute: itemStr(src, x, 'statute', where),
       tip: itemStr(src, x, 'tip', where),
+      note: itemStr(src, x, 'note', where, true),
       form,
     };
   });
@@ -752,73 +755,138 @@ function readDiagnosis(abs: string): Diagnosis | null {
   };
 }
 
-function readRights(abs: string): Rights | null {
+function readShelter(abs: string): Shelter | null {
   const src = fs.existsSync(abs) ? readMarkdown(abs) : null;
   if (!src) {
     return null;
   }
   checkText(src);
-  const d = obj(src);
-  const sizes = objList(src, d.sizes, 'sizes').map((s, i) => {
-    if (typeof s.size !== 'number') {
-      error(
-        abs,
-        lineOf(src, 'size'),
-        `sizes ${i + 1}번째의 size는 숫자여야 합니다.`,
-        'size: 18 처럼 적으세요.',
-      );
-    }
-    return {
-      size: Number(s.size),
-      label: itemStr(src, s, 'label', `sizes ${i + 1}번째`),
-    };
-  });
-  const defaultSize = int(src, d, 'defaultSize');
-  if (sizes.length && !sizes.some(s => s.size === defaultSize)) {
+  checkUnknownKeys(src, SHELTER_KEYS);
+  if (!src.body) {
     error(
       abs,
-      lineOf(src, 'defaultSize'),
-      `defaultSize ${defaultSize}가 sizes 목록에 없습니다.`,
-      'sizes 중 하나의 size 값을 적으세요.',
+      undefined,
+      '본문이 비어 있습니다.',
+      '--- 아래에 신청 방법을 적으세요.',
     );
   }
   return {
-    title: str(src, d, 'title', '"권리고지"'),
+    title: str(src, obj(src), 'title', '"임시숙소 신청 방법"'),
     body: src.body,
-    sizes,
-    defaultSize,
-    hotlines: strList(src, d, 'hotlines', '["긴급신고 112"]'),
   };
 }
 
-function readDeadlines(abs: string): DeadlineTexts | null {
-  const src = fs.existsSync(abs) ? readYaml(abs) : null;
+function readTypeDocs(abs: string): TypeDocs | null {
+  const src = fs.existsSync(abs) ? readMarkdown(abs) : null;
   if (!src) {
     return null;
   }
   checkText(src);
+  checkUnknownKeys(src, TYPEDOCS_KEYS);
+  if (!fs.existsSync(TYPEDOCS_IMAGE)) {
+    error(
+      abs,
+      undefined,
+      `그림 ${rel(TYPEDOCS_IMAGE)} 이(가) 없습니다.`,
+      '그 위치에 typedocs.png 라는 이름으로 그림을 넣으세요. (png만 됩니다)',
+    );
+  }
   const d = obj(src);
-  const cards = objList(src, d.cards, 'cards').map((c, i) => {
-    const key = itemStr(src, c, 'key', `cards ${i + 1}번째`) as DeadlineKey;
-    if (key && !(DEADLINE_KEYS as readonly string[]).includes(key)) {
+  return {
+    title: str(src, d, 'title', '"유형별 서류 (2026 개정판)"'),
+    caption: str(src, d, 'caption', '"관계성 범죄 유형별 작성서류"', false),
+  };
+}
+
+function readIntro(abs: string): Intro | null {
+  const src = fs.existsSync(abs) ? readMarkdown(abs) : null;
+  if (!src) {
+    return null;
+  }
+  checkText(src);
+  checkUnknownKeys(src, INTRO_KEYS);
+  const d = obj(src);
+  const credits = objList(src, d.credits ?? [], 'credits').map((c, i) => ({
+    role: itemStr(src, c, 'role', `credits ${i + 1}번째`),
+    names: itemStr(src, c, 'names', `credits ${i + 1}번째`),
+  }));
+  if (!src.body.trim()) {
+    error(
+      abs,
+      undefined,
+      '안내 본문이 비어 있습니다.',
+      '--- 아래에 안내 문단을 적으세요.',
+    );
+  }
+  return {
+    maker: str(src, d, 'maker', '"OO경찰서 OO지구대 제작"'),
+    credits,
+    body: src.body.trim(),
+    button: str(src, d, 'button', '"확인"'),
+  };
+}
+
+/** amendments/*.md: 홈 '최근 개정' 한 줄 = 파일 하나 */
+function readAmendments(
+  dirAbs: string,
+  crimeIds: Set<string>,
+  seen: Map<string, string>,
+): Amendment[] {
+  const out: Amendment[] = [];
+  for (const ent of listDir(dirAbs)) {
+    const abs = path.join(dirAbs, ent.name);
+    if (!ent.isFile() || !ent.name.endsWith('.md')) {
+      warn(
+        abs,
+        undefined,
+        'amendments 폴더에는 .md 파일만 둡니다.',
+        '다른 파일은 지우거나 옮기세요.',
+      );
+      continue;
+    }
+    const src = readMarkdown(abs);
+    if (!src) {
+      continue;
+    }
+    checkText(src);
+    checkUnknownKeys(src, AMENDMENT_KEYS);
+    const d = obj(src);
+    const id = str(src, d, 'id', 'dv-2026');
+    checkId(src, id, seen, '최근 개정');
+    const crime = str(src, d, 'crime', 'dv');
+    if (crime && !crimeIds.has(crime)) {
       error(
         abs,
-        lineOf(src, 'key'),
-        `cards ${i + 1}번째의 key "${key}"는 쓸 수 없는 값입니다.`,
-        `${DEADLINE_KEYS.join(', ')} 중 하나로 적으세요.`,
+        lineOf(src, 'crime'),
+        `crime "${crime}"를 이 분야의 유형에서 찾을 수 없습니다.`,
+        `crimes/ 아래 _crime.md 의 id 중 하나로 적으세요: ${[...crimeIds].join(
+          ', ',
+        )}`,
       );
     }
-    return {
-      key,
-      title: itemStr(src, c, 'title', `cards ${i + 1}번째`),
-      note: itemStr(src, c, 'note', `cards ${i + 1}번째`, true),
-    };
-  });
-  return {
-    title: str(src, d, 'title', '"기한 계산기"'),
-    description: str(src, d, 'description', '"설명"', false),
-    cards,
-  };
+    if (!src.body) {
+      error(
+        abs,
+        undefined,
+        '본문이 비어 있습니다.',
+        '--- 아래에 화면에 보일 개정 내용을 적으세요.',
+      );
+    }
+    out.push({
+      id,
+      order: int(src, d, 'order'),
+      crime,
+      title: str(src, d, 'title', '"가정폭력 핵심 유의"'),
+      summary: str(
+        src,
+        d,
+        'summary',
+        '"가정폭력방지법 출입·조사방해죄 신설 (’26.7.8. 시행)"',
+      ),
+      body: src.body,
+    });
+  }
+  return out.sort((a, b) => a.order - b.order || a.id.localeCompare(b.id));
 }
 
 function readDomain(
@@ -826,6 +894,7 @@ function readDomain(
   formIds: Set<string>,
   domainIds: Map<string, string>,
   crimeIds: Map<string, string>,
+  amendmentIds: Map<string, string>,
 ): Domain | null {
   const file = path.join(dirAbs, '_domain.md');
   if (!fs.existsSync(file)) {
@@ -917,78 +986,22 @@ function readDomain(
     crimes,
     compare: readCompare(path.join(dirAbs, 'compare.md')),
     diagnosis: readDiagnosis(path.join(dirAbs, 'diagnosis.yaml')),
-    rights: readRights(path.join(dirAbs, 'rights.md')),
-    deadlines: readDeadlines(path.join(dirAbs, 'deadlines.yaml')),
+    shelter: readShelter(path.join(dirAbs, 'shelter.md')),
+    typeDocs: readTypeDocs(path.join(dirAbs, 'typedocs.md')),
+    intro: readIntro(path.join(dirAbs, 'intro.md')),
+    amendmentsTitle: str(
+      src,
+      d,
+      'amendmentsTitle',
+      '"최근 개정 (2026년 핵심 시행 법령)"',
+      false,
+    ),
+    amendments: readAmendments(
+      path.join(dirAbs, 'amendments'),
+      new Set(crimes.map(c => c.id)),
+      amendmentIds,
+    ),
   };
-}
-
-// ───────────────────────── 공휴일 ─────────────────────────
-
-function readHolidays(): HolidayYear[] {
-  const out: HolidayYear[] = [];
-  for (const ent of listDir(HOLIDAYS_DIR)) {
-    const abs = path.join(HOLIDAYS_DIR, ent.name);
-    const m = /^(\d{4})\.yaml$/.exec(ent.name);
-    if (!ent.isFile() || !m) {
-      warn(
-        abs,
-        undefined,
-        '공휴일 파일 이름은 연도.yaml 이어야 합니다.',
-        '예: 2027.yaml',
-      );
-      continue;
-    }
-    const src = readYaml(abs);
-    if (!src) {
-      continue;
-    }
-    const d = obj(src);
-    const year = int(src, d, 'year');
-    if (year !== Number(m[1])) {
-      error(
-        abs,
-        lineOf(src, 'year'),
-        `year(${year})가 파일 이름(${m[1]})과 다릅니다.`,
-        '파일 이름과 year를 맞추세요.',
-      );
-    }
-    const updated = str(src, d, 'updated', '2026-12-01');
-    if (updated && !isValidDate(updated)) {
-      error(
-        abs,
-        lineOf(src, 'updated'),
-        `updated "${updated}"는 YYYY-MM-DD 날짜가 아닙니다.`,
-        '예: 2026-12-01',
-      );
-    }
-    const seen = new Set<string>();
-    const days = objList(src, d.days, 'days').map((x, i) => {
-      const date = itemStr(src, x, 'date', `days ${i + 1}번째`);
-      if (!isValidDate(date) || !date.startsWith(`${year}-`)) {
-        error(
-          abs,
-          src.raw.split('\n').findIndex(l => l.includes(date)) + 1 || undefined,
-          `days ${
-            i + 1
-          }번째 날짜 "${date}"가 ${year}년의 올바른 날짜가 아닙니다.`,
-          'YYYY-MM-DD 형식으로 적으세요.',
-        );
-      }
-      if (seen.has(date)) {
-        error(
-          abs,
-          undefined,
-          `날짜 ${date}가 두 번 나옵니다.`,
-          '하나만 남기세요.',
-        );
-      }
-      seen.add(date);
-      return { date, name: itemStr(src, x, 'name', `days ${i + 1}번째`) };
-    });
-    days.sort((a, b) => a.date.localeCompare(b.date));
-    out.push({ year, updated, days });
-  }
-  return out.sort((a, b) => a.year - b.year);
 }
 
 // ───────────────────────── 출력 ─────────────────────────
@@ -1028,6 +1041,27 @@ function writeOutput(bundle: ContentBundle) {
     files[relPath] = sha256(fs.readFileSync(abs));
   }
 
+  // 앱은 그림을 require로만 읽을 수 있어서, 서류 예시 그림 목록 파일을 만들어 둡니다.
+  const examples = [
+    ...new Set(bundle.forms.flatMap(f => f.examples.map(x => x.file))),
+  ].sort();
+  fs.writeFileSync(
+    path.join(OUT_DIR, 'formImages.js'),
+    [
+      '// npm run content 가 만든 파일입니다. 직접 고치지 마세요.',
+      'module.exports = {',
+      ...examples.map(
+        f =>
+          `  ${JSON.stringify(f)}: require(${JSON.stringify(
+            `./assets/forms/${f}`,
+          )}),`,
+      ),
+      '};',
+      '',
+    ].join('\n'),
+    'utf8',
+  );
+
   // 기준: 분야의 법령 기준(lawBase) 중 가장 최근 값
   const baseDate =
     bundle.domains
@@ -1063,6 +1097,7 @@ function main() {
   const domains: Domain[] = [];
   const domainIds = new Map<string, string>();
   const crimeIds = new Map<string, string>();
+  const amendmentIds = new Map<string, string>();
   if (!fs.existsSync(DOMAINS_DIR)) {
     error(
       DOMAINS_DIR,
@@ -1082,7 +1117,7 @@ function main() {
       );
       continue;
     }
-    const d = readDomain(abs, formIds, domainIds, crimeIds);
+    const d = readDomain(abs, formIds, domainIds, crimeIds, amendmentIds);
     if (d) {
       domains.push(d);
     }
@@ -1095,7 +1130,7 @@ function main() {
       d.crimes.flatMap(c =>
         [...c.unfiled.docs, ...c.filed.docs]
           .map(x => x.form)
-          .concat(c.laws.map(l => l.form)),
+          .concat(c.laws.map(l => l.form).filter(Boolean)),
       ),
     ),
   );
@@ -1109,8 +1144,6 @@ function main() {
       );
     }
   }
-
-  const holidays = readHolidays();
 
   printIssues('경고', warnings);
   printIssues('오류', errors);
@@ -1133,16 +1166,9 @@ function main() {
     schemaVersion: SCHEMA_VERSION,
     domains,
     forms,
-    holidays,
   });
   console.log(
-    `검사 통과: 분야 ${
-      domains.length
-    }개, 유형 ${crimeCount}개, 법령 카드 ${lawCount}개, 서류 ${
-      forms.length
-    }종, 공휴일 ${holidays.map(h => h.year).join('·') || '없음'} (경고 ${
-      warnings.length
-    }개)`,
+    `검사 통과: 분야 ${domains.length}개, 유형 ${crimeCount}개, 법령 카드 ${lawCount}개, 서류 ${forms.length}종 (경고 ${warnings.length}개)`,
   );
   console.log(
     `생성: ${rel(path.join(OUT_DIR, 'content.json'))}, ${rel(

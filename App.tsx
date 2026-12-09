@@ -7,6 +7,7 @@
 import { StatusBar } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { SplashProvider, useSplash } from './src/app/splash';
+import { IntroModal, IntroProvider } from './src/components/IntroModal';
 import { ContentProvider } from './src/content/ContentProvider';
 import { RootNavigator } from './src/navigation/RootNavigator';
 import { ThemeProvider, useTheme } from './src/theme';
@@ -18,7 +19,10 @@ function App() {
         <SplashProvider>
           <ContentProvider>
             <ThemedStatusBar />
-            <RootNavigator />
+            <IntroProvider>
+              <RootNavigator />
+              <IntroModal />
+            </IntroProvider>
           </ContentProvider>
         </SplashProvider>
       </ThemeProvider>

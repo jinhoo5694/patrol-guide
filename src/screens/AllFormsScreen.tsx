@@ -14,7 +14,7 @@ export function AllFormsScreen({ navigation }: RootScreenProps<'AllForms'>) {
   const { bundle } = useContent();
   return (
     <Screen>
-      <TopBar title={ko.form.allTitle(bundle.forms.length)} />
+      <TopBar title={ko.form.allTitle} />
       <ScrollView
         contentContainerStyle={{ padding: spacing.lg, gap: spacing.lg }}
       >

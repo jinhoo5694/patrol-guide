@@ -19,7 +19,9 @@ export type IconName =
   | 'document'
   | 'checkOn'
   | 'checkOff'
-  | 'close';
+  | 'close'
+  | 'list'
+  | 'bookmark';
 
 /** 이름 → KRDS 아이콘, 회전 각도 */
 const map: Record<
@@ -37,6 +39,8 @@ const map: Record<
   table: ['view', 0],
   document: ['attach', 0],
   close: ['close', 0],
+  list: ['menu', 0],
+  bookmark: ['scrap', 0],
 };
 
 export function Icon({

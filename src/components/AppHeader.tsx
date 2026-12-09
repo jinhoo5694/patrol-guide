@@ -5,7 +5,6 @@ import { useContent } from '../content/ContentProvider';
 import { ko } from '../strings/ko';
 import { useTheme } from '../theme';
 import { Icon } from './Icon';
-import { keepAll } from './keepAll';
 
 const emblem = require('../../assets/brand/police-emblem.png');
 
@@ -41,12 +40,16 @@ export function AppHeader() {
           accessibilityIgnoresInvertColors
         />
         <View style={styles.flex}>
+          {/* 제목은 한 줄: 넘치면 글자를 조금 줄여 맞춥니다 */}
           <Text
             accessibilityRole="header"
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.7}
             maxFontSizeMultiplier={1.4}
             style={[typography.subtitle, { color: colors.onHeader }]}
           >
-            {keepAll(domain?.title ?? ko.appName)}
+            {domain?.title ?? ko.appName}
           </Text>
           {domain ? (
             <Text
@@ -57,15 +60,6 @@ export function AppHeader() {
             </Text>
           ) : null}
         </View>
-        <Pressable
-          onPress={() => navigation.navigate('Settings')}
-          accessibilityRole="button"
-          accessibilityLabel={ko.common.settings}
-          hitSlop={4}
-          style={[styles.center, { width: touch.min, height: touch.min }]}
-        >
-          <Icon name="settings" color={colors.onHeader} />
-        </Pressable>
       </View>
       {/* KRDS 텍스트 입력 모양 (누르면 검색 화면) */}
       <Pressable
@@ -107,5 +101,6 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center' },
   center: { alignItems: 'center', justifyContent: 'center' },
   flex: { flex: 1 },
-  emblem: { width: 32, height: 32 },
+  /** 경찰 독수리 마크 (가로:세로 약 1.6:1) */
+  emblem: { width: 45, height: 28 },
 });

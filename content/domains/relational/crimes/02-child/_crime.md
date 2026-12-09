@@ -1,8 +1,8 @@
 ---
 id: child
-order: 3
-title: 3. 아동학대
-label: 3. 아동학대
+order: 2
+title: 2. 아동학대
+label: 2. 아동학대
 name: 아동학대
 hint:
   - 전담공무원 합동 출동

@@ -1,4 +1,4 @@
-import type { ContentBundle, Crime, Domain, Form } from './types';
+import type { Amendment, ContentBundle, Crime, Domain, Form } from './types';
 
 export interface CrimeRef {
   crime: Crime;
@@ -37,14 +37,27 @@ export function alertBody(alert: string): string {
   return alert.replace(/^\*\*핵심 유의:\*\*\s*/, '');
 }
 
-const AMENDMENT_RE = /(개정|시행|폐지|상향)/;
+export function findAmendment(
+  bundle: ContentBundle,
+  amendmentId: string,
+): Amendment | undefined {
+  for (const domain of bundle.domains) {
+    const a = domain.amendments.find(x => x.id === amendmentId);
+    if (a) {
+      return a;
+    }
+  }
+  return undefined;
+}
 
-/**
- * 홈 "최근 개정" 띠: 각 유형의 핵심 유의 중 법 개정·시행·폐지·상향을 말하는 것.
- * (docs/05-direction-v2.md 3장: 소식 탭 대신 핵심 유의에서 뽑음)
- */
-export function recentAmendments(domain: Domain): Crime[] {
-  return domain.crimes.filter(c => AMENDMENT_RE.test(c.alert));
+/** 마크다운 본문에서 표·목록·상자 기호를 뗀 평문 (검색용) */
+function markdownText(md: string): string {
+  return md
+    .replace(/^\|?[\s|:-]*-{3}[\s|:-]*$/gm, '')
+    .replace(/^[\s>]*(#{1,6}\s|[-*]\s|\d+\.\s)?/gm, '')
+    .replace(/[*|\\]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
 /** 굵게 표시(**)를 뗀 평문 */
@@ -56,8 +69,9 @@ export function plain(text: string): string {
 
 export type SearchTarget =
   | { kind: 'crime'; crimeId: string; tab: 'unfiled' | 'laws' }
+  | { kind: 'amendment'; amendmentId: string }
   | { kind: 'form'; formId: string }
-  | { kind: 'tool'; tool: 'Compare' | 'Calculator' | 'Rights' | 'AllForms' };
+  | { kind: 'tool'; tool: 'Compare' | 'Shelter' | 'TypeDocs' | 'AllForms' };
 
 export interface SearchItem {
   title: string;
@@ -70,6 +84,7 @@ export interface SearchItem {
 export function buildSearchIndex(
   bundle: ContentBundle,
   toolItems: SearchItem[],
+  amendmentTag: string,
 ): SearchItem[] {
   const items: SearchItem[] = [];
   for (const domain of bundle.domains) {
@@ -88,6 +103,14 @@ export function buildSearchIndex(
           target: { kind: 'crime', crimeId: c.id, tab: 'laws' },
         });
       }
+    }
+    for (const a of domain.amendments) {
+      items.push({
+        title: a.title,
+        meta: `${a.summary} · ${markdownText(a.body)}`,
+        tag: amendmentTag,
+        target: { kind: 'amendment', amendmentId: a.id },
+      });
     }
   }
   for (const f of bundle.forms) {

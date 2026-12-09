@@ -7,7 +7,9 @@ import {
   View,
 } from 'react-native';
 import { Card } from '../components/Card';
-import { TopBar } from '../components/TopBar';
+import { Icon } from '../components/Icon';
+import { useIntro } from '../components/IntroModal';
+import { AppHeader } from '../components/AppHeader';
 import { useContent } from '../content/ContentProvider';
 import { ko } from '../strings/ko';
 import { useTheme, useThemeMode } from '../theme';
@@ -30,14 +32,22 @@ function Row({ label, value }: { label: string; value: string }) {
 
 export function SettingsScreen() {
   const { colors, typography, spacing } = useTheme();
-  const { manifest } = useContent();
+  const { manifest, bundle } = useContent();
+  const { openIntro } = useIntro();
+  const hasIntro = !!bundle.domains[0]?.intro;
   const [mode, setMode] = useThemeMode();
   return (
     <Screen>
-      <TopBar title={ko.settings.title} showSearch={false} />
+      <AppHeader />
       <ScrollView
         contentContainerStyle={{ padding: spacing.lg, gap: spacing.lg }}
       >
+        <Text
+          accessibilityRole="header"
+          style={[typography.headline, { color: colors.text }]}
+        >
+          {ko.settings.title}
+        </Text>
         <Card>
           <Row label={ko.settings.fontSize} value={ko.settings.comingSoon} />
           <Pressable
@@ -69,6 +79,23 @@ export function SettingsScreen() {
             label={ko.settings.contentVersion}
             value={manifest.contentVersion}
           />
+          {hasIntro ? (
+            <Pressable
+              onPress={openIntro}
+              accessibilityRole="button"
+              style={({ pressed }) => [
+                styles.row,
+                { gap: spacing.md, opacity: pressed ? 0.6 : 1 },
+              ]}
+            >
+              <Text
+                style={[typography.body, styles.flex, { color: colors.text }]}
+              >
+                {ko.settings.introRow}
+              </Text>
+              <Icon name="chevronRight" color={colors.textSecondary} />
+            </Pressable>
+          ) : null}
           <Text style={[typography.caption, { color: colors.textSecondary }]}>
             {ko.settings.offline}
           </Text>

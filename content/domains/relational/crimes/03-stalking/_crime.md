@@ -1,8 +1,8 @@
 ---
 id: stalking
-order: 4
-title: 4. 스토킹
-label: 4. 스토킹
+order: 3
+title: 3. 스토킹
+label: 3. 스토킹
 name: 스토킹
 hint:
   - 반의사불벌죄 폐지

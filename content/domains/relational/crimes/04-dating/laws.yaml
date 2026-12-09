@@ -9,16 +9,14 @@
   badgeText: 스토킹처벌법 병합
   statute: 스토킹처벌법 제4조 · 제18조
   tip: 결별 통보 후 찾아오거나 반복 연락 시 즉시 스토킹 긴급응급조치(100m·연락금지) 시행.
-  form: stalking_urgent
+  form: stalking_urgent_order
 - name: ③ 피해자 처벌불원 시 비반의사불벌 검토
   badge: criminal
   badgeText: 처벌불원 무관 입건
   statute: 형법(상해·특수폭행·감금·주거침입·손괴) · 성폭력처벌법
   tip: 단순 폭행·협박 외 상해, 물건 사용, 주거침입, 불법촬영 등이 있으면 처벌불원에도 반드시 입건.
-  form: arrest_report
 - name: ④ 보복·재발 방지 안전조치 연계
   badge: info
   badgeText: 신변보호 적극 안내
   statute: 범죄피해자 보호·지원 지침
   tip: 피해자 동의하에 112 시스템 등록, 스마트워치, 임시숙소, 맞춤형 순찰을 즉시 안내 및 여청 인계.
-  form: safety_measure

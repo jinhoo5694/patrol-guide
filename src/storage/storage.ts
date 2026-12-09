@@ -8,7 +8,18 @@ export const storage = createMMKV({ id: 'patrol-guide' });
 const KEYS = {
   favorites: 'favorites.v1',
   recents: 'recents.v1',
+  introSeen: 'intro.seen.v1',
 } as const;
+
+/** 제작 안내 팝업을 이미 본 적이 있는지 */
+export function isIntroSeen(): boolean {
+  return storage.getBoolean(KEYS.introSeen) === true;
+}
+
+/** 제작 안내 팝업을 봤다고 기록합니다. 다음 실행부터는 자동으로 뜨지 않습니다. */
+export function markIntroSeen(): void {
+  storage.set(KEYS.introSeen, true);
+}
 
 /** 즐겨찾기한 상황 id 목록 (추가한 순서) */
 export function useFavorites() {

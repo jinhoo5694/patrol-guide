@@ -16,19 +16,13 @@
   statute: 가정폭력처벌법 제63조 ①
   tip: 가정법원 보호명령 결정서 확인 후 즉시 형사입건 및 추가 안전조치(유치) 검토.
   form: arrest_report
-- name: ④ 임시조치·보호명령 상습 위반
-  badge: criminal
-  badgeText: 3년 징역 / 3,000만원
-  statute: 가정폭력처벌법 제63조 ③
-  tip: 과거 위반 전력 일람표 첨부, 현행범 체포 및 구속 수사 연계.
-  form: pre_invest
-- name: ⑤ 현장 출입·조사 거부·방해
+- name: ④ 현장 출입·조사 방해
   badge: criminal
   badgeText: 1년 징역 / 1,000만원 (’26.7.8. 시행)
   statute: 가정폭력방지법 제20조 ② 1호의2
   tip: 신분증 제시·출입 근거 고지 후 바디캠으로 거부 장면 녹화. 구법(과태료)과 혼동 주의.
   form: arrest_report
-- name: ⑥ 가정폭력 아동 노출 (정서학대)
+- name: ⑤ 가정폭력 아동 노출 (정서학대)
   badge: criminal
   badgeText: 5년 징역 / 5,000만원
   statute: 아동복지법 제71조 ①

@@ -12,15 +12,16 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon, type IconName } from '../components/Icon';
 import { appConfig, type TabKey } from '../config/app.config';
 import { AllFormsScreen } from '../screens/AllFormsScreen';
-import { CalculatorScreen } from '../screens/CalculatorScreen';
+import { AmendmentScreen } from '../screens/AmendmentScreen';
 import { CompareScreen } from '../screens/CompareScreen';
 import { CrimeScreen } from '../screens/CrimeScreen';
 import { DomainScreen } from '../screens/DomainScreen';
 import { FormScreen } from '../screens/FormScreen';
 import { HomeScreen } from '../screens/HomeScreen';
-import { RightsScreen } from '../screens/RightsScreen';
+import { ShelterScreen } from '../screens/ShelterScreen';
 import { SearchScreen } from '../screens/SearchScreen';
 import { SettingsScreen } from '../screens/SettingsScreen';
+import { TypeDocsScreen } from '../screens/TypeDocsScreen';
 import { ko } from '../strings/ko';
 import { fonts, useTheme } from '../theme';
 import type { RootStackParamList, TabParamList } from './types';
@@ -49,17 +50,23 @@ const tabs: Record<
     icon: 'table',
     component: CompareScreen,
   },
-  calculator: {
-    name: 'Calculator',
-    label: ko.tabs.calculator,
-    icon: 'clock',
-    component: CalculatorScreen,
+  shelter: {
+    name: 'Shelter',
+    label: ko.tabs.shelter,
+    icon: 'bookmark',
+    component: ShelterScreen,
   },
-  rights: {
-    name: 'Rights',
-    label: ko.tabs.rights,
-    icon: 'info',
-    component: RightsScreen,
+  typedocs: {
+    name: 'TypeDocs',
+    label: ko.tabs.typedocs,
+    icon: 'document',
+    component: TypeDocsScreen,
+  },
+  settings: {
+    name: 'Settings',
+    label: ko.tabs.settings,
+    icon: 'settings',
+    component: SettingsScreen,
   },
 };
 
@@ -150,10 +157,10 @@ export function RootNavigator() {
         <Stack.Screen name="Tabs" component={TabNavigator} />
         <Stack.Screen name="Domain" component={DomainScreen} />
         <Stack.Screen name="Crime" component={CrimeScreen} />
+        <Stack.Screen name="Amendment" component={AmendmentScreen} />
         <Stack.Screen name="Form" component={FormScreen} />
         <Stack.Screen name="AllForms" component={AllFormsScreen} />
         <Stack.Screen name="Search" component={SearchScreen} />
-        <Stack.Screen name="Settings" component={SettingsScreen} />
       </Stack.Navigator>
     </NavigationContainer>
   );

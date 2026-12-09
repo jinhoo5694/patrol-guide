@@ -1,0 +1,25 @@
+id: stalking_urgent_order
+order: 11
+title: 긴급응급조치결정서 (스토킹)
+subtitle: 사법경찰관 명의 결정 · 100m·전기통신 금지 (48시간 사후승인)
+category: 스토킹 접수 시 필수
+rows:
+  - k: 결정 근거
+    ex: 스토킹범죄의 처벌 등에 관한 법률 제4조 (긴급응급조치)
+  - k: 행위자 / 상대방
+    ex: "행위자: 홍길동 / 상대방: 김미영(전 연인)"
+  - k: 긴급응급조치 내용
+    ex: |-
+      [V] 1호: 상대방등·주거등 100m 이내 접근 금지
+      [V] 2호: 상대방등에 대한 전기통신 이용 접근 금지
+  - k: 기간 및 사후 승인
+    ex: 2026. 12. 05. 23:20 ~ 2027. 01. 04. (1개월 이내) / 48시간 내 지방법원 판사 사후 승인 청구
+  - k: 사법경찰관
+    ex: 사법경찰관 경위 이OO (인)
+tips:
+  - 사법경찰관 명의 작성 서류이며, 1회성 스토킹 행위라도 지속·반복 우려와 긴급성이 인정되면 즉시 발동할 수 있습니다.
+examples:
+  - file: stalking_urgent_order/stalking-dating-1.png
+    caption: 스토킹 · 교제폭력 (1/2쪽)
+  - file: stalking_urgent_order/stalking-dating-2.png
+    caption: 스토킹 · 교제폭력 (2/2쪽)

@@ -26,26 +26,36 @@ export function SearchScreen({ navigation }: RootScreenProps<'Search'>) {
 
   const index = useMemo(
     () =>
-      buildSearchIndex(bundle, [
-        {
-          title: ko.search.toolCalcTitle,
-          meta: ko.search.toolCalcMeta,
-          tag: ko.search.tagTool,
-          target: { kind: 'tool', tool: 'Calculator' },
-        },
-        {
-          title: ko.search.toolRightsTitle,
-          meta: ko.search.toolRightsMeta,
-          tag: ko.search.tagTool,
-          target: { kind: 'tool', tool: 'Rights' },
-        },
-        {
-          title: ko.search.toolCompareTitle,
-          meta: ko.search.toolCompareMeta,
-          tag: ko.search.tagCompare,
-          target: { kind: 'tool', tool: 'Compare' },
-        },
-      ]),
+      buildSearchIndex(
+        bundle,
+        [
+          {
+            title: ko.home.toolShelter,
+            meta: ko.search.toolShelterMeta,
+            tag: ko.search.tagTool,
+            target: { kind: 'tool', tool: 'Shelter' },
+          },
+          {
+            title: ko.home.toolTypeDocs,
+            meta: ko.search.toolTypeDocsMeta,
+            tag: ko.search.tagTool,
+            target: { kind: 'tool', tool: 'TypeDocs' },
+          },
+          {
+            title: ko.home.toolAllForms,
+            meta: ko.search.toolAllFormsMeta,
+            tag: ko.search.tagTool,
+            target: { kind: 'tool', tool: 'AllForms' },
+          },
+          {
+            title: ko.search.toolCompareTitle,
+            meta: ko.search.toolCompareMeta,
+            tag: ko.search.tagCompare,
+            target: { kind: 'tool', tool: 'Compare' },
+          },
+        ],
+        ko.search.tagAmendment,
+      ),
     [bundle],
   );
   const results = useMemo(() => search(index, query), [index, query]);
@@ -54,6 +64,8 @@ export function SearchScreen({ navigation }: RootScreenProps<'Search'>) {
     const t = item.target;
     if (t.kind === 'crime') {
       navigation.navigate('Crime', { crimeId: t.crimeId, tab: t.tab });
+    } else if (t.kind === 'amendment') {
+      navigation.navigate('Amendment', { amendmentId: t.amendmentId });
     } else if (t.kind === 'form') {
       navigation.navigate('Form', { formId: t.formId });
     } else if (t.tool === 'AllForms') {

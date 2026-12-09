@@ -40,9 +40,10 @@ export function Section({
   );
 }
 
-/** 목록 한 줄: 글자 + 오른쪽 꺾쇠. 터치 높이 56 */
+/** 목록 한 줄: 글자 (+ 아래 작은 글씨) + 오른쪽 꺾쇠. 터치 높이 56 */
 export function ListRow({
   label,
+  sub,
   onPress,
   icon,
   iconColor,
@@ -50,6 +51,8 @@ export function ListRow({
   accessibilityLabel,
 }: {
   label: string;
+  /** 제목 아래 보조 한 줄 */
+  sub?: string;
   onPress: () => void;
   icon?: IconName;
   iconColor?: string;
@@ -61,7 +64,9 @@ export function ListRow({
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel ?? label}
+      accessibilityLabel={
+        accessibilityLabel ?? (sub ? `${label}, ${sub}` : label)
+      }
       style={({ pressed }) => [
         styles.row,
         {
@@ -81,9 +86,20 @@ export function ListRow({
           innerColor={colors.background}
         />
       ) : null}
-      <Text style={[typography.label, styles.flex, { color: colors.text }]}>
-        {keepAll(label)}
-      </Text>
+      {sub ? (
+        <View style={[styles.flex, { paddingVertical: spacing.sm }]}>
+          <Text style={[typography.label, { color: colors.text }]}>
+            {keepAll(label)}
+          </Text>
+          <Text style={[typography.bodySmall, { color: colors.textSecondary }]}>
+            {keepAll(sub)}
+          </Text>
+        </View>
+      ) : (
+        <Text style={[typography.label, styles.flex, { color: colors.text }]}>
+          {keepAll(label)}
+        </Text>
+      )}
       <Icon name="chevronRight" size={20} color={colors.textSecondary} />
     </Pressable>
   );
