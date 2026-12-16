@@ -1,3 +1,4 @@
+import { useNavigation } from '@react-navigation/native';
 import {
   Pressable,
   ScrollView,
@@ -34,6 +35,7 @@ export function SettingsScreen() {
   const { colors, typography, spacing } = useTheme();
   const { manifest, bundle } = useContent();
   const { openIntro } = useIntro();
+  const navigation = useNavigation();
   const hasIntro = !!bundle.domains[0]?.intro;
   const [mode, setMode] = useThemeMode();
   return (
@@ -92,6 +94,23 @@ export function SettingsScreen() {
                 style={[typography.body, styles.flex, { color: colors.text }]}
               >
                 {ko.settings.introRow}
+              </Text>
+              <Icon name="chevronRight" color={colors.textSecondary} />
+            </Pressable>
+          ) : null}
+          {__DEV__ ? (
+            <Pressable
+              onPress={() => navigation.navigate('Activation')}
+              accessibilityRole="button"
+              style={({ pressed }) => [
+                styles.row,
+                { gap: spacing.md, opacity: pressed ? 0.6 : 1 },
+              ]}
+            >
+              <Text
+                style={[typography.body, styles.flex, { color: colors.text }]}
+              >
+                {ko.settings.activationPreview}
               </Text>
               <Icon name="chevronRight" color={colors.textSecondary} />
             </Pressable>

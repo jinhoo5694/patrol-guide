@@ -126,6 +126,9 @@ android {
     }
 }
 
+// 디버그 전용 코드(src/debug)를 debugOptimized 빌드에서도 씁니다.
+android.sourceSets.maybeCreate("debugOptimized").java.srcDir("src/debug/java")
+
 dependencies {
     // The version of react-native is set by the React Native Gradle Plugin
     implementation("com.facebook.react:react-android")
@@ -135,6 +138,9 @@ dependencies {
     } else {
         implementation jscFlavor
     }
+
+    // 활성화 요청·승인 QR 만들기와 읽기
+    implementation("com.google.zxing:core:3.5.3")
 
     // 활성화 암호 모듈(com.patrolguide.activation)의 단위 테스트
     testImplementation("junit:junit:4.13.2")

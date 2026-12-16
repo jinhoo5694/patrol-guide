@@ -59,6 +59,14 @@
     "typescript": "^6.0.3",
     "yaml": "^2.9.1"
   },
+  "codegenConfig": {
+    "name": "PatrolGuideSpecs",
+    "type": "modules",
+    "jsSrcsDir": "src/specs",
+    "android": {
+      "javaPackageName": "com.patrolguide.activation"
+    }
+  },
   "engines": {
     "node": ">= 22.11.0"
   }
