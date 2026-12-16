@@ -77,3 +77,6 @@ yarn-error.log
 
 # Content build output
 /dist/
+
+# 분기 관리자 키 파일 (npm run quarter). 저장소에 올리지 않습니다.
+/secrets/
