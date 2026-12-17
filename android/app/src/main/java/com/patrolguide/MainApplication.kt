@@ -6,7 +6,6 @@ import com.facebook.react.ReactApplication
 import com.facebook.react.ReactHost
 import com.facebook.react.ReactNativeApplicationEntryPoint.loadReactNative
 import com.facebook.react.defaults.DefaultReactHost.getDefaultReactHost
-import com.patrolguide.activation.PatrolActivationPackage
 
 class MainApplication : Application(), ReactApplication {
 
@@ -15,8 +14,9 @@ class MainApplication : Application(), ReactApplication {
       context = applicationContext,
       packageList =
         PackageList(this).packages.apply {
-          add(PatrolActivationPackage())
+          addAll(AppEdition.packages())
         },
+      jsMainModulePath = AppEdition.JS_ENTRY,
     )
   }
 

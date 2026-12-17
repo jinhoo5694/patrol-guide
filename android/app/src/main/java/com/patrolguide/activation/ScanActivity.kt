@@ -39,7 +39,8 @@ import com.patrolguide.BuildConfig
 import com.patrolguide.R
 
 /**
- * 활성화 키 QR을 카메라로 읽는 화면. 안드로이드 기본 카메라(camera2)와 ZXing core만 쓴다.
+ * QR을 카메라로 읽는 화면. 일반용 앱은 활성화 키 QR을, 관리자 앱은 사용 신청 QR을 읽는다.
+ * 안드로이드 기본 카메라(camera2)와 ZXing core만 쓴다.
  *
  * 카메라 권한은 이 화면이 열릴 때 요청한다. 화면 속 영상은 저장하지 않고,
  * QR을 하나 읽으면 안에 든 바이트만 돌려주고 닫힌다.

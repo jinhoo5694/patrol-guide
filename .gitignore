@@ -82,4 +82,5 @@ yarn-error.log
 /secrets/
 
 # 분기 공개 정보와 콘텐츠 묶음. 분기 빌드 때 dist/secure/ 에서 복사합니다.
+/android/app/src/user/assets/secure/
 /android/app/src/main/assets/secure/

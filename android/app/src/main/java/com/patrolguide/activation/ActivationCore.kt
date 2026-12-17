@@ -510,7 +510,7 @@ object ActivationCore {
     return body
   }
 
-  private fun gcm(mode: Int, key: ByteArray, nonce: ByteArray, aad: ByteArray, input: ByteArray): ByteArray {
+  internal fun gcm(mode: Int, key: ByteArray, nonce: ByteArray, aad: ByteArray, input: ByteArray): ByteArray {
     val c = Cipher.getInstance("AES/GCM/NoPadding")
     c.init(mode, SecretKeySpec(key, "AES"), GCMParameterSpec(TAG_BITS, nonce))
     c.updateAAD(aad)
@@ -537,7 +537,7 @@ object ActivationCore {
     return out.toByteArray().copyOfRange(0, length)
   }
 
-  private fun pbkdf2(password: CharArray, salt: ByteArray, iterations: Int): ByteArray {
+  internal fun pbkdf2(password: CharArray, salt: ByteArray, iterations: Int): ByteArray {
     val spec = PBEKeySpec(password, salt, iterations, 256)
     try {
       return SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).encoded

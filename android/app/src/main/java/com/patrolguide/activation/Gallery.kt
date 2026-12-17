@@ -6,20 +6,20 @@ import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Environment
 import android.provider.MediaStore
+import com.patrolguide.R
 import java.io.IOException
 
 class GalleryImage(val displayName: String, val uri: Uri)
 
 object Gallery {
-  private const val FOLDER = "현장매뉴얼"
-
-  /** PNG로 갤러리의 "현장매뉴얼" 폴더에 저장한다. 안드로이드 10부터는 권한이 필요 없다. */
+  /** PNG로 갤러리의 앱 폴더(media_folder)에 저장한다. 안드로이드 10부터는 권한이 필요 없다. */
   fun savePng(context: Context, bitmap: Bitmap, displayName: String): GalleryImage {
     val resolver = context.contentResolver
+    val folder = context.getString(R.string.media_folder)
     val values = ContentValues().apply {
       put(MediaStore.Images.Media.DISPLAY_NAME, displayName)
       put(MediaStore.Images.Media.MIME_TYPE, "image/png")
-      put(MediaStore.Images.Media.RELATIVE_PATH, "${Environment.DIRECTORY_PICTURES}/$FOLDER")
+      put(MediaStore.Images.Media.RELATIVE_PATH, "${Environment.DIRECTORY_PICTURES}/$folder")
       put(MediaStore.Images.Media.IS_PENDING, 1)
     }
     val collection = MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)

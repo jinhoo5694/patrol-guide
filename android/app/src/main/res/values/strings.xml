@@ -2,6 +2,9 @@
     <!-- 홈 화면 아이콘 아래 짧은 이름. 앱 안의 정식 이름은 src/strings/ko.ts -->
     <string name="app_name">현장매뉴얼</string>
 
+    <!-- 갤러리 안에 만드는 폴더 이름 -->
+    <string name="media_folder">현장매뉴얼</string>
+
     <!-- 활성화 키 QR 스캔 화면 (ScanActivity) -->
     <string name="scan_title">활성화 키 QR 스캔</string>
     <string name="scan_guide">활성화 키 QR을 네모 안에 맞춰 주세요.</string>

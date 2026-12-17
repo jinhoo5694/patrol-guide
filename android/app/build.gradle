@@ -21,7 +21,7 @@ react {
     //   The list of variants to that are debuggable. For those we're going to
     //   skip the bundling of the JS bundle and the assets. Default is "debug", "debugOptimized".
     //   If you add flavors like lite, prod, etc. you'll have to list your debuggableVariants.
-    // debuggableVariants = ["liteDebug", "liteDebugOptimized", "prodDebug", "prodDebugOptimized"]
+    debuggableVariants = ["userDebug", "userDebugOptimized", "adminDebug", "adminDebugOptimized"]
 
     /* Bundling */
     //   A list containing the node command and its flags. Default is just 'node'.
@@ -89,9 +89,10 @@ def buildContent = tasks.register("buildContent", Exec) {
 def secureDir = file("${rootProject.projectDir.parentFile}/dist/secure")
 def copySecure = tasks.register("copySecure", Sync) {
     from(secureDir) { include("content.pack", "activation.json") }
-    into("src/main/assets/secure")
+    into("src/user/assets/secure")
 }
-tasks.named("preBuild") { dependsOn(buildContent, copySecure) }
+// 콘텐츠는 일반용 앱에만 들어갑니다. 관리자 앱은 분기 빌드 없이도 만들 수 있습니다.
+tasks.matching { it.name ==~ /preUser.+Build/ }.configureEach { dependsOn(buildContent, copySecure) }
 
 /** 분기 빌드를 빠뜨렸거나, 그 뒤에 콘텐츠를 고치고 다시 묶지 않았으면 멈춥니다. */
 def checkSecure = tasks.register("checkSecure") {
@@ -111,8 +112,22 @@ def checkSecure = tasks.register("checkSecure") {
         }
     }
 }
-tasks.matching { it.name in ["mergeDebugAssets", "mergeDebugOptimizedAssets", "mergeReleaseAssets"] }.configureEach {
+tasks.matching { it.name ==~ /mergeUser.+Assets/ }.configureEach {
     dependsOn(checkSecure)
+}
+
+/** 관리자 앱에 콘텐츠 묶음이 섞이면 빌드를 멈춥니다. */
+tasks.matching { it.name ==~ /mergeAdmin.+Assets/ }.configureEach {
+    doLast {
+        if (!project.fileTree(outputDir.get().asFile).matching { include("**/secure/**") }.empty) {
+            throw new GradleException("관리자 앱에 매뉴얼 콘텐츠 묶음(assets/secure)이 들어갑니다.")
+        }
+    }
+}
+
+/** 관리자 앱은 JS 시작 파일이 다릅니다. */
+tasks.matching { it.name ==~ /createBundleAdmin.+JsAndAssets/ }.configureEach {
+    entryFile.set(file("${rootProject.projectDir.parentFile}/index.admin.js"))
 }
 
 /**
@@ -146,6 +161,21 @@ android {
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 2
         versionName "1.0.0"
+    }
+
+    // 같은 코드에서 앱 두 개를 만듭니다 (docs/07-activation.md 6장).
+    //   user  : 일반용 앱. 암호화된 콘텐츠가 들어갑니다.
+    //   admin : 관리자 앱 "매뉴얼 키발급기". 콘텐츠가 들어가지 않습니다.
+    flavorDimensions = ["edition"]
+    productFlavors {
+        user {
+            dimension "edition"
+            isDefault true
+        }
+        admin {
+            dimension "edition"
+            applicationId "com.patrolguide.admin"
+        }
     }
     signingConfigs {
         debug {
