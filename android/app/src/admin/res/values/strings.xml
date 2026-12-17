@@ -1,0 +1,10 @@
+<resources>
+    <!-- 홈 화면 아이콘 아래 이름 -->
+    <string name="app_name">매뉴얼 키발급기</string>
+    <!-- 갤러리와 다운로드 폴더 안에 만드는 폴더 이름 -->
+    <string name="media_folder">매뉴얼 키발급기</string>
+
+    <!-- 사용 신청 QR 스캔 화면 (ScanActivity) -->
+    <string name="scan_title">사용 신청 QR 스캔</string>
+    <string name="scan_guide">사용 신청 QR을 네모 안에 맞춰 주세요.</string>
+</resources>
