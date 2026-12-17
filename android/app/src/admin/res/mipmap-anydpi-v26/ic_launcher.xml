@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 그림은 일반용 아이콘과 같은 것을 쓴다. 파란 바탕에서는 잘린 테두리가 눈에 띄므로
+     둥근 아이콘에서도 방패 전체가 보이게 조금 줄인다. -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/ic_launcher_background" />
+    <foreground>
+        <inset
+            android:drawable="@mipmap/ic_launcher_foreground"
+            android:inset="8%" />
+    </foreground>
+</adaptive-icon>

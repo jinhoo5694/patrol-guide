@@ -22,8 +22,11 @@ class PasswordBox private constructor(
     private val iterations: Int,
     private val root: ByteArray,
 ) {
-  /** 설치마다 다른 4자리. 백업 파일 이름에 넣어 다른 설치의 백업을 덮어쓰지 않게 한다. */
-  val tag: String get() = "%02X%02X".format(salt[0].toInt() and 0xff, salt[1].toInt() and 0xff)
+  /**
+   * 설치마다 다른 4자리. 백업 파일 이름에 넣어 다른 설치의 백업을 덮어쓰지 않게 한다.
+   * 비밀번호를 바꿔도 그대로다.
+   */
+  val tag: String get() = salt.copyOf(TAG_BYTES).joinToString("") { "%02X".format(it) }
 
   /** @param purpose 쓰임새 이름. 한 파일을 다른 자리에 넣으면 열리지 않는다. */
   fun seal(purpose: String, plain: ByteArray): ByteArray {
@@ -60,17 +63,25 @@ class PasswordBox private constructor(
     private const val SALT_LENGTH = 16
     private const val NONCE_LENGTH = 12
     private const val TAG_LENGTH = 16
+    /** 소금에서 [tag]로 쓰는 앞부분 */
+    private const val TAG_BYTES = 2
     private const val HEAD_LENGTH = 4 + 1 + SALT_LENGTH + 4
     private val HKDF_SALT = "patrol-guide.admin.v1".toByteArray(Charsets.UTF_8)
     private val random = SecureRandom()
 
-    /** 새 비밀번호로 만든다. */
+    /**
+     * 새 비밀번호로 만든다.
+     *
+     * @param sameTagAs 비밀번호를 바꿀 때 예전 것. [tag]를 이어받아 같은 백업 파일을 갱신한다.
+     */
     fun create(
         password: CharArray,
         iterations: Int = ActivationCore.ADMIN_KDF_ITERATIONS,
+        sameTagAs: PasswordBox? = null,
     ): PasswordBox {
       if (password.isEmpty()) throw ActivationException(Reason.INVALID_INPUT, "password")
       val salt = ByteArray(SALT_LENGTH).also { random.nextBytes(it) }
+      sameTagAs?.salt?.copyInto(salt, endIndex = TAG_BYTES)
       return PasswordBox(salt, iterations, ActivationCore.pbkdf2(password, salt, iterations))
     }
 

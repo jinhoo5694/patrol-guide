@@ -11,8 +11,8 @@ import { KeyFileForm } from './KeyFileScreen';
 
 const emblem = require('../../../assets/brand/police-emblem.png');
 
-/** 앱 비밀번호의 최소 길이 (AdminStore.MIN_PASSWORD) */
-const MIN_PASSWORD = 8;
+/** 앱 비밀번호의 최소 길이 (AdminVault.MIN_PASSWORD) */
+export const MIN_PASSWORD = 8;
 
 /** 처음 설정과 잠금 화면의 머리: 마크와 앱 이름 */
 function Brand() {

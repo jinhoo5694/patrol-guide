@@ -99,6 +99,8 @@ export interface Spec extends TurboModule {
   createPassword(password: string): Promise<AdminState>;
   unlock(password: string): Promise<AdminState>;
   lock(): Promise<AdminState>;
+  /** 백업 파일도 새 비밀번호로 다시 씁니다. 실패했으면 backupFailed로 알립니다. */
+  changePassword(current: string, next: string): Promise<AdminState>;
 
   pickKeyFile(): Promise<PickedFile | null>;
   openKeyFile(password: string): Promise<QuarterKey>;

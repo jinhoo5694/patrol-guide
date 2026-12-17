@@ -6,6 +6,7 @@ import com.patrolguide.activation.ActivationException.Reason
 import com.patrolguide.activation.AdminKey
 import com.patrolguide.activation.Quarter
 import java.io.ByteArrayInputStream
+import java.io.IOException
 import java.security.interfaces.ECPrivateKey
 import java.security.interfaces.ECPublicKey
 import java.time.Instant
@@ -79,6 +80,140 @@ class AdminLogicTest {
     expect(Reason.DAMAGED) { PasswordBox.forFile(password, "PGAK".toByteArray()) }
     expect(Reason.DAMAGED) { PasswordBox.forFile(password, sealed.copyOfRange(0, 30)) }
     expect(Reason.INVALID_INPUT) { PasswordBox.create(CharArray(0)) }
+  }
+
+  // ---- 앱 비밀번호 변경
+
+  /** 메모리에 두는 파일. failAt번째 쓰기에서 실패한다. afterWrite면 쓴 다음에 실패한다. */
+  private class MemoryFiles : VaultFiles {
+    val map = HashMap<String, ByteArray>()
+    var writes = 0
+    var failAt = -1
+    var afterWrite = false
+
+    override fun exists(name: String) = name in map
+
+    override fun read(name: String) = map[name] ?: throw IOException("no file: $name")
+
+    override fun write(name: String, bytes: ByteArray) {
+      val fail = writes++ == failAt
+      if (fail && !afterWrite) throw IOException("disk full")
+      map[name] = bytes
+      if (fail) throw IOException("stopped")
+    }
+
+    override fun delete(name: String) {
+      map.remove(name)
+    }
+  }
+
+  private val newPassword = "새로 정한 비밀번호".toCharArray()
+
+  private fun adminKey() =
+      ActivationCore.generateKeyPair().let {
+        AdminKey(
+            q4,
+            ActivationCore.encodePrivate(it.private as ECPrivateKey),
+            ActivationCore.encodePublic(it.public as ECPublicKey),
+            ByteArray(32) { i -> i.toByte() },
+        )
+      }
+
+  /** 분기 키 하나와 대장 한 줄이 든 보관함 */
+  private fun vault(files: VaultFiles) =
+      AdminVault(files, 1000).apply {
+        create(password)
+        saveKeys(listOf(adminKey()))
+        saveLedger(Ledger(listOf(entry("1", 1, device()))))
+      }
+
+  private fun assertOpensOnlyWith(files: VaultFiles, right: CharArray, wrong: CharArray) {
+    expect(Reason.BAD_PASSWORD) { AdminVault(files, 1000).unlock(wrong) }
+    val vault = AdminVault(files, 1000).apply { unlock(right) }
+    assertEquals(listOf(q4), vault.keys.map { it.quarter })
+    assertEquals(listOf("1"), vault.ledger.entries.map { it.id })
+  }
+
+  @Test
+  fun wrongCurrentPasswordChangesNothing() {
+    val files = MemoryFiles()
+    val vault = vault(files)
+    val before = HashMap(files.map)
+    try {
+      vault.changePassword(newPassword, newPassword)
+      fail("expected WRONG_CURRENT_PASSWORD")
+    } catch (e: AdminException) {
+      assertEquals("WRONG_CURRENT_PASSWORD", e.code)
+    }
+    expect(Reason.INVALID_INPUT) { vault.changePassword(password, "1234567".toCharArray()) }
+    assertEquals(before, files.map)
+    assertOpensOnlyWith(files, password, newPassword)
+  }
+
+  @Test
+  fun changedPasswordOpensEverythingAndOldOneIsRejected() {
+    val files = MemoryFiles()
+    val vault = vault(files)
+    vault.changePassword(password, newPassword)
+    assertEquals(setOf("check", "keys", "ledger"), files.map.keys)
+    assertOpensOnlyWith(files, newPassword, password)
+    // 바꾼 뒤 열린 채로 저장한 것도 새 비밀번호로 열린다.
+    vault.saveLedger(vault.ledger.add(entry("2", 2, device())))
+    val again = AdminVault(files, 1000).apply { unlock(newPassword) }
+    assertEquals(listOf("1", "2"), again.ledger.entries.map { it.id })
+  }
+
+  @Test
+  fun interruptedChangeAlwaysLeavesOneWorkingPassword() {
+    // 쓰는 순서: 옆자리 두 개, check, 제자리 두 개
+    for (after in listOf(false, true)) {
+      for (step in 0..4) {
+        val files = MemoryFiles()
+        val vault = vault(files)
+        files.writes = 0
+        files.failAt = step
+        files.afterWrite = after
+        val changed =
+            try {
+              vault.changePassword(password, newPassword)
+              true
+            } catch (e: IOException) {
+              false
+            }
+        val label = "step $step after $after"
+        assertEquals(label, step > 2 || (step == 2 && after), changed)
+        val (right, wrong) =
+            if (changed) newPassword to password else password to newPassword
+        // 앱이 꺼졌다 다시 열린 경우
+        assertOpensOnlyWith(MemoryFiles().also { it.map.putAll(files.map) }, right, wrong)
+        // 열어 둔 채로 계속 쓰다가 다시 바꾼 경우
+        vault.saveLedger(vault.ledger)
+        vault.changePassword(right, "세 번째 비밀번호".toCharArray())
+        assertOpensOnlyWith(files, "세 번째 비밀번호".toCharArray(), right)
+        assertEquals(label, setOf("check", "keys", "ledger"), files.map.keys)
+      }
+    }
+  }
+
+  @Test
+  fun backupAfterChangeRestoresWithNewPasswordOnly() {
+    val vault = vault(MemoryFiles())
+    val oldTag = vault.box.tag
+    val oldBackup = vault.box.seal("backup", vault.ledger.toBytes())
+    vault.changePassword(password, newPassword)
+    val backup = vault.box.seal("backup", vault.ledger.toBytes())
+
+    // 같은 이름의 백업 파일을 갱신하고, 예전 백업은 이 설치의 것이라도 그때의 비밀번호를 묻는다.
+    assertEquals(oldTag, vault.box.tag)
+    assertFalse(vault.box.matches(oldBackup))
+
+    fun restore(with: CharArray, bytes: ByteArray) =
+        Ledger().merge(
+            Ledger.fromBytes(PasswordBox.forFile(with, bytes).open("backup", bytes)))
+    assertEquals(1, restore(newPassword, backup).added)
+    expect(Reason.BAD_PASSWORD) { restore(password, backup) }
+    assertEquals(1, restore(password, oldBackup).added)
+    expect(Reason.BAD_PASSWORD) { restore(newPassword, oldBackup) }
   }
 
   // ---- 분기 키 보관

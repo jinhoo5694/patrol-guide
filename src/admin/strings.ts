@@ -16,6 +16,17 @@ export const strings = {
     mismatch: '두 비밀번호가 다릅니다. 다시 입력해 주세요.',
     unlock: '열기',
     required: '비밀번호를 입력해 주세요.',
+    change: '앱 비밀번호 변경',
+    changeGuide:
+      '예전에 복사해 둔 백업 파일은 그때의 비밀번호로만 열 수 있습니다.',
+    current: '현재 비밀번호',
+    next: '새 비밀번호',
+    nextAgain: '새 비밀번호 확인',
+    submitChange: '비밀번호 변경',
+    currentRequired: '현재 비밀번호를 입력해 주세요.',
+    nextTooShort: '새 비밀번호를 8자 이상 입력해 주세요.',
+    nextMismatch: '새 비밀번호가 서로 다릅니다. 다시 입력해 주세요.',
+    changed: '앱 비밀번호를 변경했습니다.',
   },
 
   keyFile: {
@@ -156,6 +167,7 @@ export const strings = {
     cameraFailed:
       '카메라를 열지 못했습니다. 사용 신청 QR 불러오기를 사용해 주세요.',
     badPassword: '비밀번호가 맞지 않습니다.',
+    wrongCurrentPassword: '현재 비밀번호가 맞지 않습니다.',
     notKeyFile: '관리자 키 파일이 아닙니다. 파일을 다시 확인해 주세요.',
     keyExpired: (quarter: string) =>
       `${quarter} 키 파일입니다. 끝난 분기의 키 파일은 사용할 수 없습니다.`,

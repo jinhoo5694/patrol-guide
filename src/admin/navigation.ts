@@ -17,6 +17,7 @@ export type AdminStackParamList = {
   Manage: undefined;
   KeyFile: undefined;
   BackupRestore: undefined;
+  ChangePassword: undefined;
 };
 
 export type AdminScreenProps<T extends keyof AdminStackParamList> =

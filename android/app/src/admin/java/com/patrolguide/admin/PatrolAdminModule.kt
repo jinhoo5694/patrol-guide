@@ -77,6 +77,11 @@ class PatrolAdminModule(private val context: ReactApplicationContext) :
     state()
   }
 
+  override fun changePassword(current: String, next: String, promise: Promise) = settle(promise) {
+    store.changePassword(current.toCharArray(), next.toCharArray())
+    state()
+  }
+
   private fun state(): WritableMap =
       Arguments.createMap().apply {
         val phase = store.phase()

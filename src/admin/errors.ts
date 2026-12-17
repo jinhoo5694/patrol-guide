@@ -30,6 +30,8 @@ export function adminError(e: unknown, from: 'qr' | 'code' = 'qr'): string {
       return t.cameraFailed;
     case 'BAD_PASSWORD':
       return t.badPassword;
+    case 'WRONG_CURRENT_PASSWORD':
+      return t.wrongCurrentPassword;
     case 'NOT_KEY_FILE':
       return t.notKeyFile;
     case 'KEY_EXPIRED':

@@ -7,6 +7,7 @@ import { ThemeProvider, useTheme } from '../theme';
 import { AdminProvider, useAdmin } from './AdminProvider';
 import type { AdminStackParamList } from './navigation';
 import { BackupRestoreScreen } from './screens/BackupRestoreScreen';
+import { ChangePasswordScreen } from './screens/ChangePasswordScreen';
 import { EntryScreen } from './screens/EntryScreen';
 import { ExportScreen } from './screens/ExportScreen';
 import { HomeScreen } from './screens/HomeScreen';
@@ -85,6 +86,7 @@ function Navigator() {
         <Stack.Screen name="Manage" component={ManageScreen} />
         <Stack.Screen name="KeyFile" component={KeyFileScreen} />
         <Stack.Screen name="BackupRestore" component={BackupRestoreScreen} />
+        <Stack.Screen name="ChangePassword" component={ChangePasswordScreen} />
       </Stack.Navigator>
     </NavigationContainer>
   );

@@ -10,7 +10,7 @@ import { keyRow } from './HomeScreen';
 
 const b = strings.backup;
 
-/** 관리: 키 파일과 백업 */
+/** 관리: 키 파일, 백업, 앱 비밀번호 */
 export function ManageScreen({ navigation }: AdminScreenProps<'Manage'>) {
   const { spacing } = useTheme();
   const { state, setState } = useAdmin();
@@ -63,6 +63,16 @@ export function ManageScreen({ navigation }: AdminScreenProps<'Manage'>) {
           </Rows>
         </View>
         {noticeAt('folder')}
+      </View>
+      <View style={{ gap: spacing.sm }}>
+        <Heading>{strings.password.label}</Heading>
+        <Rows>
+          <ListRow
+            last
+            label={strings.password.change}
+            onPress={() => navigation.navigate('ChangePassword')}
+          />
+        </Rows>
       </View>
     </Page>
   );

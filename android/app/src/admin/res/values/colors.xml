@@ -1,0 +1,4 @@
+<resources>
+    <!-- 일반용 아이콘(흰 바탕)과 구분하는 관리자 앱 아이콘의 바탕. 경찰청 파랑 -->
+    <color name="ic_launcher_background">#0054A6</color>
+</resources>

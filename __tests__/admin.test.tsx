@@ -20,6 +20,7 @@ jest.mock('../src/specs/NativePatrolAdmin', () => {
     'createPassword',
     'unlock',
     'lock',
+    'changePassword',
     'pickKeyFile',
     'openKeyFile',
     'readRequestFromGallery',
@@ -376,6 +377,50 @@ test('다른 설치의 백업은 비밀번호를 묻고, 결과를 알려 준다
   await press(t.restore);
   expect(native.restoreBackup).toHaveBeenLastCalledWith('old-password');
   expect(texts()).toContain(t.restored(3, 0, 3));
+});
+
+test('앱 비밀번호는 현재 비밀번호가 맞고 새 비밀번호가 두 번 같아야 바뀐다', async () => {
+  const t = strings.password;
+  await open();
+  await press(strings.home.manage);
+  await press(t.change);
+  expect(texts()).toContain(t.changeGuide);
+  await press(t.submitChange);
+  expect(texts()).toContain(t.currentRequired);
+  await type(t.current, 'wrong-password');
+  await type(t.next, '1234567');
+  await press(t.submitChange);
+  expect(texts()).toContain(t.nextTooShort);
+  await type(t.next, 'new-password');
+  await type(t.nextAgain, 'new-passwore');
+  await press(t.submitChange);
+  expect(texts()).toContain(t.nextMismatch);
+  expect(native.changePassword).not.toHaveBeenCalled();
+
+  await type(t.nextAgain, 'new-password');
+  native.changePassword.mockRejectedValueOnce(
+    failWith('WRONG_CURRENT_PASSWORD'),
+  );
+  await press(t.submitChange);
+  expect(texts()).toContain(strings.errors.wrongCurrentPassword);
+  expect(texts()).not.toContain(t.changed);
+
+  native.changePassword.mockResolvedValueOnce({ ...READY, backupFailed: true });
+  await type(t.current, 'old-password');
+  await press(t.submitChange);
+  expect(native.changePassword).toHaveBeenLastCalledWith(
+    'old-password',
+    'new-password',
+  );
+  expect(texts()).toContain(t.changed);
+  expect(texts()).toContain(strings.backup.failed);
+  // 끝나면 입력한 비밀번호를 화면에 남기지 않는다.
+  const left = renderer.root
+    .findAllByType(TextInput)
+    .filter(x =>
+      [t.current, t.next, t.nextAgain].includes(x.props.accessibilityLabel),
+    );
+  expect(left.map(x => x.props.value)).toEqual(['', '', '']);
 });
 
 describe('대장 검색', () => {
