@@ -7,19 +7,19 @@
  * 하는 일
  *   1. 그 분기의 관리자 키 파일(secrets/2027Q1/admin-key.pgak)이 없으면 새 키를 만들어 저장합니다.
  *      이미 있으면 비밀번호로 열어 같은 키를 다시 씁니다. 분기 중에 내용만 고쳐 다시 빌드해도
- *      이미 발급한 활성화 승인이 그대로 유효합니다.
+ *      이미 발급한 활성화 키가 그대로 유효합니다.
  *   2. dist/content/ 의 콘텐츠와 서류 그림을 콘텐츠 열쇠로 잠가 dist/secure/content.pack 을 만듭니다.
  *   3. 일반용 앱에 넣을 공개 정보(분기, 관리자 공개키)를 dist/secure/activation.json 에 씁니다.
+ *   4. 안드로이드 빌드(copySecure)가 dist/secure/ 를 앱의 assets/secure/ 로 복사합니다.
  *
  * 비밀번호는 물어봅니다. 자동 실행에서는 환경 변수 PATROL_ADMIN_PASSWORD 로 줄 수 있습니다.
  * secrets/ 폴더는 저장소에 올리지 않습니다 (.gitignore). 관리자 키 파일과 비밀번호를 잃으면
- * 그 분기에는 더 이상 승인을 발급할 수 없습니다.
+ * 그 분기에는 더 이상 활성화 키를 발급할 수 없습니다.
  *
  * 설계는 docs/07-activation.md 7장을 보세요.
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import readline from 'node:readline';
 import {
   buildPack,
   formatQuarter,
@@ -32,62 +32,15 @@ import {
   type PackFile,
   type QuarterKeys,
 } from './lib';
+import { getPassword } from './password';
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const CONTENT_OUT = path.join(ROOT, 'dist', 'content');
 const SECURE_OUT = path.join(ROOT, 'dist', 'secure');
 const SECRETS_DIR = path.join(ROOT, 'secrets');
-const MIN_PASSWORD_LENGTH = 8;
 
 function rel(abs: string): string {
   return path.relative(ROOT, abs).split(path.sep).join('/');
-}
-
-/** 화면에 글자가 보이지 않게 한 줄을 입력받습니다. */
-function askHidden(question: string): Promise<string> {
-  return new Promise(resolve => {
-    const rl = readline.createInterface({ input: process.stdin, output: process.stdout, terminal: true });
-    const out = rl as unknown as { _writeToOutput: (s: string) => void };
-    let muted = false;
-    out._writeToOutput = (s: string) => {
-      if (!muted) {
-        process.stdout.write(s);
-      }
-    };
-    rl.question(question, answer => {
-      rl.close();
-      process.stdout.write('\n');
-      resolve(answer);
-    });
-    muted = true;
-  });
-}
-
-async function getPassword(isNew: boolean): Promise<string> {
-  const fromEnv = process.env.PATROL_ADMIN_PASSWORD;
-  if (fromEnv !== undefined) {
-    if (isNew && fromEnv.length < MIN_PASSWORD_LENGTH) {
-      throw new Error(`비밀번호는 ${MIN_PASSWORD_LENGTH}자 이상이어야 합니다.`);
-    }
-    return fromEnv;
-  }
-  if (!process.stdin.isTTY) {
-    throw new Error(
-      '비밀번호를 입력받을 수 없습니다. 터미널에서 직접 실행하거나 환경 변수 PATROL_ADMIN_PASSWORD 를 주세요.',
-    );
-  }
-  if (!isNew) {
-    return askHidden('관리자 키 파일의 비밀번호: ');
-  }
-  const first = await askHidden(`새 관리자 키 파일의 비밀번호 (${MIN_PASSWORD_LENGTH}자 이상): `);
-  if (first.length < MIN_PASSWORD_LENGTH) {
-    throw new Error(`비밀번호는 ${MIN_PASSWORD_LENGTH}자 이상이어야 합니다.`);
-  }
-  const second = await askHidden('한 번 더 입력: ');
-  if (first !== second) {
-    throw new Error('두 번 입력한 비밀번호가 다릅니다.');
-  }
-  return first;
 }
 
 function listFiles(dir: string): string[] {
@@ -197,7 +150,7 @@ async function main() {
   console.log(
     created
       ? `관리자 키 파일을 새로 만들었습니다: ${rel(keyFile)}`
-      : `기존 관리자 키 파일을 그대로 썼습니다: ${rel(keyFile)} (이미 발급한 승인은 계속 유효합니다)`,
+      : `기존 관리자 키 파일을 그대로 썼습니다: ${rel(keyFile)} (이미 발급한 활성화 키는 계속 유효합니다)`,
   );
   console.log(
     `콘텐츠 묶음: ${rel(path.join(SECURE_OUT, 'content.pack'))} (콘텐츠 1개, 목록 1개, 그림 ${images}개, ${pack.length.toLocaleString('ko-KR')}바이트)`,
@@ -206,7 +159,7 @@ async function main() {
   if (created) {
     console.log('');
     console.log('관리자 키 파일과 비밀번호를 노트북 밖에도 한 부 보관하세요.');
-    console.log('둘 중 하나라도 잃으면 이 분기에는 활성화 승인을 더 발급할 수 없습니다.');
+    console.log('둘 중 하나라도 잃으면 이 분기에는 활성화 키를 더 발급할 수 없습니다.');
   }
 }
 
