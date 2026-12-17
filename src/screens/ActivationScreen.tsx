@@ -3,12 +3,10 @@ import {
   Image,
   Keyboard,
   KeyboardAvoidingView,
-  Pressable,
   ScrollView,
   type ScrollViewInstance,
   StyleSheet,
   Text,
-  TextInput,
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -16,6 +14,7 @@ import type { LockReason } from '../activation/ActivationProvider';
 import { activationError, errorCode } from '../activation/errors';
 import { useSplash } from '../app/splash';
 import { keepAll } from '../components/keepAll';
+import { Button, Field, Steps, TextButton } from '../components/krds/Form';
 import PatrolActivation, {
   type ActivationInfo,
 } from '../specs/NativePatrolActivation';
@@ -27,9 +26,6 @@ import { Screen } from './Screen';
 const emblem = require('../../assets/brand/police-emblem.png');
 
 const t = ko.activation;
-
-/** 소속, 계급·성명 각각의 최대 글자 수 (ActivationCore.MAX_FIELD_BYTES = 한글 20자) */
-const MAX_FIELD_LENGTH = 20;
 
 /** 안내 한 줄과 그것을 보여 줄 자리 */
 type Notice = {
@@ -244,7 +240,9 @@ export function ActivationScreen({
             </Text>
           </View>
 
-          {blocked ? null : <Steps current={step} />}
+          {blocked ? null : (
+            <Steps labels={[t.stepRequest, t.stepKey]} current={step} />
+          )}
 
           <View
             style={[
@@ -407,182 +405,6 @@ export function ActivationScreen({
   );
 }
 
-/** KRDS 단계 표시: 지금 단계만 주색 선과 굵은 글자 */
-function Steps({ current }: { current: 1 | 2 }) {
-  const { colors, typography, spacing } = useTheme();
-  return (
-    <View style={[styles.row, { gap: spacing.sm }]}>
-      {[t.stepRequest, t.stepKey].map((label, i) => {
-        const active = current === i + 1;
-        const color = active ? colors.primary : colors.textSecondary;
-        return (
-          <View
-            key={label}
-            accessible
-            accessibilityLabel={[
-              t.step(i + 1),
-              label,
-              ...(active ? [t.stepCurrent] : []),
-            ].join(' ')}
-            style={[
-              styles.step,
-              {
-                borderColor: active ? colors.primary : colors.border,
-                paddingTop: spacing.sm,
-              },
-            ]}
-          >
-            <Text style={[typography.caption, { color }]}>{t.step(i + 1)}</Text>
-            <Text
-              style={[
-                active ? typography.bodyStrong : typography.body,
-                { color },
-              ]}
-            >
-              {keepAll(label)}
-            </Text>
-          </View>
-        );
-      })}
-    </View>
-  );
-}
-
-/** KRDS 텍스트 입력: 항목명 + 테두리 칸 */
-function Field({
-  label,
-  placeholder,
-  value,
-  onChangeText,
-  multiline = false,
-}: {
-  label: string;
-  placeholder: string;
-  value: string;
-  onChangeText: (text: string) => void;
-  /** 긴 코드를 붙여넣는 칸. 글자 수를 제한하지 않습니다. */
-  multiline?: boolean;
-}) {
-  const { colors, typography, spacing, radius, touch } = useTheme();
-  const [focused, setFocused] = useState(false);
-  return (
-    <View style={{ gap: spacing.xs }}>
-      <Text style={[typography.labelSmall, { color: colors.text }]}>
-        {label}
-      </Text>
-      <TextInput
-        value={value}
-        onChangeText={onChangeText}
-        onFocus={() => setFocused(true)}
-        onBlur={() => setFocused(false)}
-        placeholder={placeholder}
-        placeholderTextColor={colors.tabInactive}
-        maxLength={multiline ? undefined : MAX_FIELD_LENGTH}
-        multiline={multiline}
-        autoCorrect={false}
-        autoCapitalize="none"
-        accessibilityLabel={label}
-        style={[
-          styles.input,
-          {
-            fontFamily: typography.body.fontFamily,
-            fontSize: typography.body.fontSize,
-            color: colors.text,
-            backgroundColor: colors.surface,
-            borderColor: focused ? colors.primary : colors.borderStrong,
-            borderRadius: radius.md,
-            minHeight: multiline ? touch.min * 2 : touch.min,
-            paddingHorizontal: spacing.md,
-          },
-          multiline && styles.multiline,
-        ]}
-      />
-    </View>
-  );
-}
-
-/** KRDS 버튼: 주 버튼은 채움, 나머지는 테두리 */
-function Button({
-  label,
-  onPress,
-  primary = false,
-  disabled = false,
-}: {
-  label: string;
-  onPress: () => void;
-  primary?: boolean;
-  disabled?: boolean;
-}) {
-  const { colors, typography, spacing, radius, touch } = useTheme();
-  return (
-    <Pressable
-      onPress={onPress}
-      disabled={disabled}
-      accessibilityRole="button"
-      style={({ pressed }) => [
-        styles.center,
-        styles.button,
-        {
-          minHeight: touch.min,
-          borderRadius: radius.md,
-          paddingHorizontal: spacing.md,
-          borderColor: primary ? colors.primary : colors.borderStrong,
-          backgroundColor: primary ? colors.primary : colors.surface,
-          opacity: pressed || disabled ? 0.85 : 1,
-        },
-      ]}
-    >
-      <Text
-        style={[
-          typography.label,
-          { color: primary ? colors.onPrimary : colors.text },
-        ]}
-      >
-        {keepAll(label)}
-      </Text>
-    </Pressable>
-  );
-}
-
-/** 작은 글씨 버튼. expanded를 주면 펼치기·접기 버튼으로 읽힙니다. */
-function TextButton({
-  label,
-  onPress,
-  expanded,
-  disabled = false,
-}: {
-  label: string;
-  onPress: () => void;
-  expanded?: boolean;
-  disabled?: boolean;
-}) {
-  const { colors, typography, touch } = useTheme();
-  const hint = expanded ? ko.a11y.collapse : ko.a11y.expand;
-  return (
-    <Pressable
-      onPress={onPress}
-      disabled={disabled}
-      accessibilityRole="button"
-      accessibilityState={{ expanded, disabled }}
-      accessibilityHint={expanded === undefined ? undefined : hint}
-      style={({ pressed }) => [
-        styles.center,
-        { minHeight: touch.min, opacity: pressed || disabled ? 0.6 : 1 },
-      ]}
-    >
-      <Text
-        style={[
-          typography.bodySmall,
-          styles.underline,
-          { color: colors.primary },
-        ]}
-      >
-        {keepAll(label)}
-      </Text>
-    </Pressable>
-  );
-}
-
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   content: { flexGrow: 1 },
@@ -593,16 +415,11 @@ const styles = StyleSheet.create({
   centerText: { textAlign: 'center' },
   /** 경찰 독수리 마크 (가로:세로 약 1.6:1) */
   emblem: { width: 72, height: 45 },
-  step: { flex: 1, borderTopWidth: 4 },
   device: {
     borderTopWidth: StyleSheet.hairlineWidth,
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
   deviceNumber: { fontVariant: ['tabular-nums'], letterSpacing: 1 },
-  input: { borderWidth: 1, paddingVertical: 8 },
-  multiline: { textAlignVertical: 'top' },
-  button: { borderWidth: 1 },
-  underline: { textDecorationLine: 'underline' },
   /** 남는 자리를 채워 맨 아래에 붙입니다 */
   bottom: { flexGrow: 1, justifyContent: 'flex-end' },
 });
