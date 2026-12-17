@@ -115,6 +115,25 @@ tasks.matching { it.name in ["mergeDebugAssets", "mergeDebugOptimizedAssets", "m
     dependsOn(checkSecure)
 }
 
+/**
+ * React Native의 번들 작업은 예전에 꺼내 둔 그림을 지우지 않습니다. 그래서 JS에서 더 쓰지 않는
+ * 서류 이미지가 중간 폴더에 남아 있으면 암호화되지 않은 채 출시용 APK에 들어갑니다.
+ * 번들을 만들기 전에 중간 폴더를 비우고, 그래도 콘텐츠 그림이 섞이면 빌드를 멈춥니다.
+ */
+tasks.matching { it.name ==~ /createBundle.+JsAndAssets/ }.configureEach {
+    doFirst {
+        def res = resourcesDir.get().asFile
+        project.delete(res)
+        res.mkdirs()
+    }
+    doLast {
+        def leaked = project.fileTree(resourcesDir.get().asFile).matching { include("**/dist_content_*", "**/content_assets_*") }.files
+        if (!leaked.isEmpty()) {
+            throw new GradleException("암호화하지 않은 콘텐츠 그림이 앱에 들어갑니다: " + leaked*.name.join(", "))
+        }
+    }
+}
+
 android {
     ndkVersion rootProject.ext.ndkVersion
     buildToolsVersion rootProject.ext.buildToolsVersion
