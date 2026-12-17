@@ -54,6 +54,14 @@ export function lastDayOfQuarter(quarter: Quarter): string {
   return `${quarter.year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
 }
 
+/**
+ * 배포용 APK의 versionCode. 2027Q1이면 20271.
+ * 분기마다 커지므로 덮어 설치가 되고, 같은 분기를 다시 빌드해도 값이 같아 그대로 덮어 설치됩니다.
+ */
+export function versionCodeOf(quarter: Quarter): number {
+  return quarter.year * 10 + quarter.q;
+}
+
 function quarterBytes(quarter: Quarter): Buffer {
   return Buffer.from([quarter.year - 2000, quarter.q]);
 }

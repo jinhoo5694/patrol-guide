@@ -10,7 +10,9 @@
  *      이미 발급한 활성화 키가 그대로 유효합니다.
  *   2. dist/content/ 의 콘텐츠와 서류 그림을 콘텐츠 열쇠로 잠가 dist/secure/content.pack 을 만듭니다.
  *   3. 일반용 앱에 넣을 공개 정보(분기, 관리자 공개키)를 dist/secure/activation.json 에 씁니다.
- *   4. 안드로이드 빌드(copySecure)가 dist/secure/ 를 앱의 assets/secure/ 로 복사합니다.
+ *   4. (이 스크립트 밖) 안드로이드 빌드(copySecure)가 dist/secure/ 를 앱의 assets/secure/ 로 복사합니다.
+ *
+ * 배포할 APK까지 한 번에 만들려면 npm run release 를 쓰세요 (release.ts).
  *
  * 비밀번호는 물어봅니다. 자동 실행에서는 환경 변수 PATROL_ADMIN_PASSWORD 로 줄 수 있습니다.
  * secrets/ 폴더는 저장소에 올리지 않습니다 (.gitignore). 관리자 키 파일과 비밀번호를 잃으면
@@ -104,13 +106,10 @@ async function loadOrCreateKeys(quarterText: string): Promise<{ keys: QuarterKey
   return { keys, created: true, keyFile };
 }
 
-async function main() {
-  const arg = process.argv.slice(2).find(a => !a.startsWith('-'));
-  if (!arg) {
-    throw new Error('분기를 적어 주세요. 예: npm run quarter -- 2027Q1');
-  }
+/** 분기 키를 준비하고 dist/secure/ 를 만듭니다. release.ts 도 씁니다. */
+export async function buildQuarter(quarterText: string): Promise<{ keys: QuarterKeys; keyFile: string }> {
   const files = collectFiles();
-  const { keys, created, keyFile } = await loadOrCreateKeys(arg);
+  const { keys, created, keyFile } = await loadOrCreateKeys(quarterText);
 
   const pack = buildPack(keys.quarter, keys.contentKey, files);
   // 방금 만든 묶음을 다시 풀어 내용이 같은지 확인합니다.
@@ -161,10 +160,21 @@ async function main() {
     console.log('관리자 키 파일과 비밀번호를 노트북 밖에도 한 부 보관하세요.');
     console.log('둘 중 하나라도 잃으면 이 분기에는 활성화 키를 더 발급할 수 없습니다.');
   }
+  return { keys, keyFile };
 }
 
-main().catch(e => {
-  console.error('');
-  console.error(`분기 빌드 실패: ${e instanceof Error ? e.message : String(e)}`);
-  process.exitCode = 1;
-});
+async function main() {
+  const arg = process.argv.slice(2).find(a => !a.startsWith('-'));
+  if (!arg) {
+    throw new Error('분기를 적어 주세요. 예: npm run quarter -- 2027Q1');
+  }
+  await buildQuarter(arg);
+}
+
+if (require.main === module) {
+  main().catch(e => {
+    console.error('');
+    console.error(`분기 빌드 실패: ${e instanceof Error ? e.message : String(e)}`);
+    process.exitCode = 1;
+  });
+}

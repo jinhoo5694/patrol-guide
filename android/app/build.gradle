@@ -173,8 +173,9 @@ android {
         applicationId "com.patrolguide"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 2
-        versionName "1.0.0"
+        // 배포용은 npm run release 가 분기에 맞춰 넘겨줍니다 (2027Q1이면 20271, "2027Q1"). 아래 값은 개발용입니다.
+        versionCode((project.findProperty("patrolVersionCode") ?: 2) as Integer)
+        versionName((project.findProperty("patrolVersionName") ?: "1.0.0") as String)
     }
 
     // 같은 코드에서 앱 두 개를 만듭니다 (docs/07-activation.md 6장).

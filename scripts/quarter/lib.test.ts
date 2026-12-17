@@ -15,6 +15,7 @@ import {
   parseQuarter,
   readPack,
   sealAdminKey,
+  versionCodeOf,
 } from './lib';
 
 const quarter = { year: 2027, q: 1 };
@@ -29,6 +30,11 @@ test('분기 표기를 읽고 마지막 날을 구한다', () => {
   assert.equal(lastDayOfQuarter({ year: 2027, q: 2 }), '2027-06-30');
   assert.equal(lastDayOfQuarter({ year: 2027, q: 3 }), '2027-09-30');
   assert.equal(lastDayOfQuarter({ year: 2027, q: 4 }), '2027-12-31');
+});
+
+test('versionCode는 분기가 지날수록 커진다', () => {
+  assert.equal(versionCodeOf({ year: 2027, q: 1 }), 20271);
+  assert.ok(versionCodeOf({ year: 2027, q: 1 }) > versionCodeOf({ year: 2026, q: 4 }));
 });
 
 test('분기 키는 매번 새로 만들어지고 길이가 맞다', () => {
