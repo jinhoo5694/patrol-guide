@@ -125,9 +125,23 @@ tasks.matching { it.name ==~ /mergeAdmin.+Assets/ }.configureEach {
     }
 }
 
-/** 관리자 앱은 JS 시작 파일이 다릅니다. */
-tasks.matching { it.name ==~ /createBundleAdmin.+JsAndAssets/ }.configureEach {
-    entryFile.set(file("${rootProject.projectDir.parentFile}/index.admin.js"))
+/**
+ * 관리자 앱은 JS 시작 파일이 다릅니다. React Native 플러그인이 작업을 등록하면서 index.js로 다시
+ * 정하므로, 등록이 끝난 뒤(afterEvaluate)에 바꾸고 번들을 만들기 직전에 한 번 더 확인합니다.
+ */
+afterEvaluate {
+    tasks.matching { it.name ==~ /createBundleAdmin.+JsAndAssets/ }.configureEach {
+        entryFile.set(file("${rootProject.projectDir.parentFile}/index.admin.js"))
+    }
+}
+tasks.matching { it.name ==~ /createBundle.+JsAndAssets/ }.configureEach { task ->
+    def expected = task.name.startsWith("createBundleAdmin") ? "index.admin.js" : "index.js"
+    doFirst {
+        def actual = entryFile.get().asFile.name
+        if (actual != expected) {
+            throw new GradleException("${task.name}: JS 시작 파일이 ${expected}이어야 하는데 ${actual}입니다.")
+        }
+    }
 }
 
 /**
