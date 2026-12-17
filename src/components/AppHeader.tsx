@@ -1,22 +1,27 @@
 import { useNavigation } from '@react-navigation/native';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useActivation } from '../activation/ActivationProvider';
 import { useContent } from '../content/ContentProvider';
 import { ko } from '../strings/ko';
 import { useTheme } from '../theme';
 import { Icon } from './Icon';
 
+/** 만료 며칠 전부터 남은 날 수를 보여 줄지 (docs/07-activation.md 5장) */
+const EXPIRY_NOTICE_DAYS = 14;
+
 const emblem = require('../../assets/brand/police-emblem.png');
 
 /**
  * 탭 화면 머리 영역 (KRDS 헤더: 흰 바탕 + 기관 상징).
- * 분야 이름, 법령 기준, 설정, 검색창.
+ * 분야 이름, 법령 기준, 검색창. 만료가 가까우면 남은 날 수.
  */
 export function AppHeader() {
   const { colors, typography, spacing, radius, touch } = useTheme();
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
   const { bundle } = useContent();
+  const { daysLeft } = useActivation();
   const domain = bundle.domains[0];
 
   return (
@@ -60,6 +65,14 @@ export function AppHeader() {
             </Text>
           ) : null}
         </View>
+        {daysLeft !== null && daysLeft <= EXPIRY_NOTICE_DAYS ? (
+          <Text
+            maxFontSizeMultiplier={1.4}
+            style={[typography.labelSmall, { color: colors.warning }]}
+          >
+            {ko.header.expiresIn(daysLeft)}
+          </Text>
+        ) : null}
       </View>
       {/* KRDS 텍스트 입력 모양 (누르면 검색 화면) */}
       <Pressable

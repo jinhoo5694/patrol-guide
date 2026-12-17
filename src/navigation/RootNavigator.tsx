@@ -11,7 +11,6 @@ import { StyleSheet, Text } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon, type IconName } from '../components/Icon';
 import { appConfig, type TabKey } from '../config/app.config';
-import { ActivationScreen } from '../screens/ActivationScreen';
 import { AllFormsScreen } from '../screens/AllFormsScreen';
 import { AmendmentScreen } from '../screens/AmendmentScreen';
 import { CompareScreen } from '../screens/CompareScreen';
@@ -162,9 +161,6 @@ export function RootNavigator() {
         <Stack.Screen name="Form" component={FormScreen} />
         <Stack.Screen name="AllForms" component={AllFormsScreen} />
         <Stack.Screen name="Search" component={SearchScreen} />
-        {__DEV__ ? (
-          <Stack.Screen name="Activation" component={ActivationScreen} />
-        ) : null}
       </Stack.Navigator>
     </NavigationContainer>
   );

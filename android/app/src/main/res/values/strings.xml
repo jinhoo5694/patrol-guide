@@ -1,3 +1,9 @@
 <resources>
-    <string name="app_name">경찰매뉴얼</string>
+    <!-- 홈 화면 아이콘 아래 짧은 이름. 앱 안의 정식 이름은 src/strings/ko.ts -->
+    <string name="app_name">현장매뉴얼</string>
+
+    <!-- 활성화 키 QR 스캔 화면 (ScanActivity) -->
+    <string name="scan_title">활성화 키 QR 스캔</string>
+    <string name="scan_guide">활성화 키 QR을 네모 안에 맞춰 주세요.</string>
+    <string name="scan_close">닫기</string>
 </resources>

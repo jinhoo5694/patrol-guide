@@ -1,4 +1,3 @@
-import { useNavigation } from '@react-navigation/native';
 import {
   Pressable,
   ScrollView,
@@ -7,6 +6,7 @@ import {
   Text,
   View,
 } from 'react-native';
+import { useActivation } from '../activation/ActivationProvider';
 import { Card } from '../components/Card';
 import { Icon } from '../components/Icon';
 import { useIntro } from '../components/IntroModal';
@@ -35,7 +35,7 @@ export function SettingsScreen() {
   const { colors, typography, spacing } = useTheme();
   const { manifest, bundle } = useContent();
   const { openIntro } = useIntro();
-  const navigation = useNavigation();
+  const { info } = useActivation();
   const hasIntro = !!bundle.domains[0]?.intro;
   const [mode, setMode] = useThemeMode();
   return (
@@ -81,6 +81,12 @@ export function SettingsScreen() {
             label={ko.settings.contentVersion}
             value={manifest.contentVersion}
           />
+          {info ? (
+            <>
+              <Row label={ko.settings.deviceNumber} value={info.deviceNumber} />
+              <Row label={ko.settings.expiresOn} value={info.lastDay} />
+            </>
+          ) : null}
           {hasIntro ? (
             <Pressable
               onPress={openIntro}
@@ -94,23 +100,6 @@ export function SettingsScreen() {
                 style={[typography.body, styles.flex, { color: colors.text }]}
               >
                 {ko.settings.introRow}
-              </Text>
-              <Icon name="chevronRight" color={colors.textSecondary} />
-            </Pressable>
-          ) : null}
-          {__DEV__ ? (
-            <Pressable
-              onPress={() => navigation.navigate('Activation')}
-              accessibilityRole="button"
-              style={({ pressed }) => [
-                styles.row,
-                { gap: spacing.md, opacity: pressed ? 0.6 : 1 },
-              ]}
-            >
-              <Text
-                style={[typography.body, styles.flex, { color: colors.text }]}
-              >
-                {ko.settings.activationPreview}
               </Text>
               <Icon name="chevronRight" color={colors.textSecondary} />
             </Pressable>

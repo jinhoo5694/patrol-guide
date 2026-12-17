@@ -4,8 +4,8 @@
  * 형 시제품(「관계성범죄 지역경찰 업무 매뉴얼」)의 화면 문구는 그대로 옮겼습니다.
  */
 export const ko = {
-  /** 앱 안에서 쓰는 이름. 홈 화면 아이콘 아래 이름은 짧게 "경찰매뉴얼" (strings.xml app_name, iOS Info.plist) */
-  appName: '지역경찰 매뉴얼',
+  /** 앱 안에서 쓰는 정식 이름. 홈 화면 아이콘 아래 이름은 짧게 "현장매뉴얼" (strings.xml app_name, iOS Info.plist) */
+  appName: '관계성범죄 현장 매뉴얼',
 
   tabs: {
     home: '홈',
@@ -27,6 +27,8 @@ export const ko = {
   header: {
     lawBase: (base: string) => `${base} 법령 기준`,
     searchPlaceholder: '유형·법령·서류 검색',
+    /** 만료 14일 전부터 */
+    expiresIn: (days: number) => (days > 0 ? `만료 ${days}일 전` : '오늘 만료'),
   },
 
   home: {
@@ -109,8 +111,8 @@ export const ko = {
     contentVersion: '콘텐츠 버전',
     offline: '이 앱은 인터넷 연결 없이 동작합니다.',
     introRow: '제작 안내',
-    /** 개발 빌드에서만 보임 */
-    activationPreview: '잠금 화면 미리보기',
+    deviceNumber: '기기 번호',
+    expiresOn: '만료일',
   },
 
   /** 잠금 화면 (활성화) */
@@ -139,7 +141,6 @@ export const ko = {
     scanApproval: '활성화 키 QR 스캔',
     saveRequestAgain: '신청 QR 다시 저장',
     editRequest: '입력 내용 수정',
-    notReady: '준비 중입니다.',
     fallback: 'QR 기능에 문제가 있으신가요?',
     copyRequestCode: '신청 코드 복사',
     codeCopied: '신청 코드를 복사했습니다.',
@@ -147,6 +148,38 @@ export const ko = {
     approvalCode: '활성화 키 코드',
     approvalCodeHint: '받은 코드를 붙여넣으세요',
     submitApprovalCode: '활성화 키 코드로 활성화',
+    codeRequired: '활성화 키 코드를 붙여넣어 주세요.',
+    /** 활성화 키를 넣어도 열 수 없는 상태 */
+    blocked: {
+      EXPIRED: '사용 기간이 끝났습니다. 새 버전을 설치해 주세요.',
+      CLOCK_BACK:
+        '휴대폰의 날짜와 시각이 맞지 않습니다. 휴대폰 설정에서 바로잡은 뒤 다시 열어 주세요.',
+      FAILED: '앱을 열지 못했습니다. 앱을 닫고 다시 실행해 주세요.',
+    },
+    /** 활성화에 실패한 이유 (src/activation/errors.ts) */
+    errors: {
+      requestQr:
+        '사용 신청 QR입니다. 관리자에게 받은 활성화 키 QR을 사용해 주세요.',
+      requestCode:
+        '신청 코드입니다. 관리자에게 받은 활성화 키 코드를 붙여넣어 주세요.',
+      wrongDevice:
+        '다른 휴대폰의 활성화 키입니다. 기기 번호가 같은지 확인해 주세요.',
+      wrongQuarter:
+        '다른 분기의 활성화 키입니다. 이번 분기의 활성화 키를 받아 주세요.',
+      unsupportedVersion:
+        '이 버전에서 쓸 수 없는 활성화 키입니다. 새 버전을 설치해 주세요.',
+      authFailed:
+        '사용할 수 없는 활성화 키입니다. 관리자에게 다시 요청해 주세요.',
+      damagedQr: '활성화 키 QR이 아닙니다. 다시 확인해 주세요.',
+      truncatedCode: '코드가 일부 빠졌습니다. 전체를 다시 붙여넣어 주세요.',
+      damagedCode: '코드가 맞지 않습니다. 전체를 다시 붙여넣어 주세요.',
+      noQr: '사진에서 QR을 찾지 못했습니다.',
+      cameraDenied:
+        '카메라 권한이 없습니다. 활성화 키 QR 불러오기를 사용해 주세요.',
+      cameraFailed:
+        '카메라를 열지 못했습니다. 활성화 키 QR 불러오기를 사용해 주세요.',
+      failed: '활성화하지 못했습니다. 다시 시도해 주세요.',
+    },
     period: (quarter: string, lastDay: string) => `${quarter} · ${lastDay}까지`,
   },
 

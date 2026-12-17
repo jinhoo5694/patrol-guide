@@ -24,6 +24,7 @@ jest.mock('react-native-mmkv', () => {
   const { useCallback, useState } = require('react');
   const store = new Map();
   const createMMKV = () => ({
+    getBoolean: key => store.get(key) === 'true',
     getString: key => store.get(key),
     set: (key, value) => store.set(key, String(value)),
     remove: key => store.delete(key),
@@ -64,4 +65,35 @@ jest.mock('react-native-mmkv', () => {
     return [value, set];
   };
   return { createMMKV, useMMKVObject, useMMKVString };
+});
+
+// 활성화 네이티브 모듈. 테스트에서는 암호화하지 않은 dist/content/ 를 바로 읽습니다.
+jest.mock('../src/specs/NativePatrolActivation', () => {
+  const fs = require('fs');
+  const path = require('path');
+  const file = name => path.join(__dirname, '..', 'dist', 'content', name);
+  return {
+    __esModule: true,
+    default: {
+      getInfo: jest.fn(async () => ({
+        quarter: '2026Q4',
+        quarterLabel: '2026년 4분기',
+        lastDay: '2026-12-31',
+        deviceNumber: 'A3F9-82C1',
+      })),
+      getStatus: jest.fn(async () => ({ state: 'ACTIVE', daysLeft: 30 })),
+      saveRequestImage: jest.fn(async () => ({ displayName: '', uri: '' })),
+      getRequestText: jest.fn(async () => ''),
+      copyText: jest.fn(async () => undefined),
+      activateFromGallery: jest.fn(async () => false),
+      activateFromCamera: jest.fn(async () => false),
+      activateWithCode: jest.fn(async () => undefined),
+      readText: jest.fn(async name => fs.readFileSync(file(name), 'utf8')),
+      readImage: jest.fn(async () => ({
+        uri: 'data:image/png;base64,',
+        width: 1240,
+        height: 1754,
+      })),
+    },
+  };
 });

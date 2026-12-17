@@ -37,12 +37,7 @@ export interface ContentManifest {
   files: Record<string, string>;
 }
 
-export type ContentOrigin = 'bundled' | 'remote';
-
 export interface ContentSnapshot {
   bundle: ContentBundle;
   manifest: ContentManifest;
-  origin: ContentOrigin;
-  /** 원격 저장소를 마지막으로 확인한 시각 (ISO). 원격 갱신은 꺼져 있어 항상 null */
-  lastCheckedAt: string | null;
 }

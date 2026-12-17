@@ -15,7 +15,7 @@ import { StatusView } from '../components/StatusView';
 import { HeaderButton, TopBar } from '../components/TopBar';
 import { ZoomImage } from '../components/ZoomImage';
 import { appConfig } from '../config/app.config';
-import { useContent } from '../content/ContentProvider';
+import { useContent, useContentImage } from '../content/ContentProvider';
 import { findForm } from '../content/selectors';
 import type { FormExample } from '../content/types';
 import type { RootScreenProps } from '../navigation/types';
@@ -240,14 +240,8 @@ function Bullets({ items }: { items: string[] }) {
   );
 }
 
-/**
- * 서류 예시 그림 목록. npm run content 가 content/forms/*.yaml 의 examples 를 보고
- * dist/content/formImages.js 를 만들어 줍니다 (그림 파일 + yaml 한 줄이면 됨).
- */
-const formImages: Record<
-  string,
-  number
-> = require('../../dist/content/formImages.js');
+/** 서류 예시 그림이 묶음 안에 있는 자리 (content/assets/forms/) */
+const imageName = (example: FormExample) => `assets/forms/${example.file}`;
 
 /** 예시 서류 (형 HTML의 '추후 예시 서류 첨부 공간'). 그림을 누르면 크게 봅니다. */
 function Examples({
@@ -260,10 +254,11 @@ function Examples({
   onOpen: (x: FormExample) => void;
 }) {
   const { colors, typography, spacing, radius } = useTheme();
-  const shown = examples.filter(x => formImages[x.file]);
+  // 카드 안쪽 폭 (카드 여백 양쪽 + 테두리)
+  const imageWidth = width - spacing.md * 2 - 2;
   return (
     <Card title={ko.form.examplesTitle}>
-      {shown.length === 0 ? (
+      {examples.length === 0 ? (
         <View
           style={[
             styles.empty,
@@ -286,54 +281,66 @@ function Examples({
         </View>
       ) : (
         <View style={{ gap: spacing.lg }}>
-          {shown.map(x => {
-            const source = formImages[x.file];
-            const resolved = Image.resolveAssetSource(source);
-            const ratio =
-              resolved?.width && resolved?.height
-                ? resolved.height / resolved.width
-                : 1.414;
-            // 카드 안쪽 폭 (카드 여백 양쪽 + 테두리)
-            const w = width - spacing.md * 2 - 2;
-            return (
-              <Pressable
-                key={x.file}
-                onPress={() => onOpen(x)}
-                accessibilityRole="imagebutton"
-                accessibilityLabel={`${ko.form.examplesTitle} ${x.caption}`}
-                accessibilityHint={ko.form.examplesOpen}
-                style={{ gap: spacing.xs }}
-              >
-                {x.caption ? (
-                  <Text
-                    style={[
-                      typography.caption,
-                      { color: colors.textSecondary },
-                    ]}
-                  >
-                    {x.caption}
-                  </Text>
-                ) : null}
-                <Image
-                  source={source}
-                  style={[
-                    styles.thumb,
-                    {
-                      width: w,
-                      height: w * ratio,
-                      borderColor: colors.border,
-                      borderRadius: radius.sm,
-                    },
-                  ]}
-                  resizeMode="contain"
-                  accessibilityIgnoresInvertColors
-                />
-              </Pressable>
-            );
-          })}
+          {examples.map(x => (
+            <ExampleThumb
+              key={x.file}
+              example={x}
+              width={imageWidth}
+              onOpen={onOpen}
+            />
+          ))}
         </View>
       )}
     </Card>
+  );
+}
+
+function ExampleThumb({
+  example,
+  width,
+  onOpen,
+}: {
+  example: FormExample;
+  width: number;
+  onOpen: (x: FormExample) => void;
+}) {
+  const { colors, typography, spacing, radius } = useTheme();
+  const image = useContentImage(imageName(example));
+  // 그림을 여는 동안에는 A4 비율로 자리를 잡아 둡니다
+  const ratio = image ? image.height / image.width : 1.414;
+  const frame = [
+    styles.thumb,
+    {
+      width,
+      height: width * ratio,
+      borderColor: colors.border,
+      borderRadius: radius.sm,
+    },
+  ];
+  return (
+    <Pressable
+      onPress={() => onOpen(example)}
+      accessibilityRole="imagebutton"
+      accessibilityLabel={`${ko.form.examplesTitle} ${example.caption}`}
+      accessibilityHint={ko.form.examplesOpen}
+      style={{ gap: spacing.xs }}
+    >
+      {example.caption ? (
+        <Text style={[typography.caption, { color: colors.textSecondary }]}>
+          {example.caption}
+        </Text>
+      ) : null}
+      {image ? (
+        <Image
+          source={image}
+          style={frame}
+          resizeMode="contain"
+          accessibilityIgnoresInvertColors
+        />
+      ) : (
+        <View style={frame} />
+      )}
+    </Pressable>
   );
 }
 
@@ -347,11 +354,9 @@ function ExampleViewer({
 }) {
   const { colors, typography, spacing } = useTheme();
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
-  const source = example ? formImages[example.file] : undefined;
   return (
     <Modal
-      visible={!!example && !!source}
+      visible={!!example}
       animationType="slide"
       onRequestClose={onClose}
       statusBarTranslucent
@@ -383,24 +388,32 @@ function ExampleViewer({
             onPress={onClose}
           />
         </View>
-        {source ? (
+        {example ? (
           <ScrollView
             contentContainerStyle={{
               padding: spacing.lg,
               paddingBottom: insets.bottom + spacing.lg,
             }}
           >
-            <ZoomImage
-              key={example?.file}
-              source={source}
-              label={example?.caption ?? ko.form.examplesTitle}
-              fitWidth={width - spacing.lg * 2 - 2}
-            />
+            <ExampleZoom key={example.file} example={example} />
           </ScrollView>
         ) : null}
       </View>
     </Modal>
   );
+}
+
+function ExampleZoom({ example }: { example: FormExample }) {
+  const { spacing } = useTheme();
+  const { width } = useWindowDimensions();
+  const image = useContentImage(imageName(example));
+  return image ? (
+    <ZoomImage
+      source={image}
+      label={example.caption || ko.form.examplesTitle}
+      fitWidth={width - spacing.lg * 2 - 2}
+    />
+  ) : null;
 }
 
 const styles = StyleSheet.create({

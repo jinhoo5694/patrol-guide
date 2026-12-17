@@ -20,8 +20,6 @@ export type RootStackParamList = {
   Form: { formId: string };
   AllForms: undefined;
   Search: undefined;
-  /** 잠금 화면 미리보기 (개발 빌드에서만 등록) */
-  Activation: undefined;
 };
 
 export type RootScreenProps<T extends keyof RootStackParamList> =

@@ -1,6 +1,7 @@
 package com.patrolguide
 
 import android.os.Bundle
+import android.view.WindowManager
 import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate
 import com.facebook.react.defaults.DefaultNewArchitectureEntryPoint.fabricEnabled
@@ -17,6 +18,8 @@ class MainActivity : ReactActivity() {
     // Show the splash screen (police emblem) until JS calls BootSplash.hide()
     RNBootSplash.init(this, R.style.BootTheme)
     super.onCreate(savedInstanceState)
+    // 출시용에서만 화면 캡처와 녹화를 막습니다. React Native의 Modal 창도 이 설정을 따라갑니다.
+    if (!BuildConfig.DEBUG) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
   }
 
   /**

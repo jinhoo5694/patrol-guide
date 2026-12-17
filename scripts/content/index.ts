@@ -1041,27 +1041,6 @@ function writeOutput(bundle: ContentBundle) {
     files[relPath] = sha256(fs.readFileSync(abs));
   }
 
-  // 앱은 그림을 require로만 읽을 수 있어서, 서류 예시 그림 목록 파일을 만들어 둡니다.
-  const examples = [
-    ...new Set(bundle.forms.flatMap(f => f.examples.map(x => x.file))),
-  ].sort();
-  fs.writeFileSync(
-    path.join(OUT_DIR, 'formImages.js'),
-    [
-      '// npm run content 가 만든 파일입니다. 직접 고치지 마세요.',
-      'module.exports = {',
-      ...examples.map(
-        f =>
-          `  ${JSON.stringify(f)}: require(${JSON.stringify(
-            `./assets/forms/${f}`,
-          )}),`,
-      ),
-      '};',
-      '',
-    ].join('\n'),
-    'utf8',
-  );
-
   // 기준: 분야의 법령 기준(lawBase) 중 가장 최근 값
   const baseDate =
     bundle.domains

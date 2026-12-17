@@ -12,6 +12,9 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import type { LockReason } from '../activation/ActivationProvider';
+import { activationError, errorCode } from '../activation/errors';
+import { useSplash } from '../app/splash';
 import { keepAll } from '../components/keepAll';
 import PatrolActivation, {
   type ActivationInfo,
@@ -35,20 +38,23 @@ type Notice = {
   error?: boolean;
 };
 
-function errorCode(e: unknown): string | undefined {
-  return (e as { code?: string } | null)?.code;
-}
-
 /**
  * 잠금 화면 (docs/07-activation.md 5장). 한 화면에서 두 단계를 오갑니다.
  *   1단계 사용 신청: 소속, 계급·성명을 넣고 사용 신청 QR을 저장
- *   2단계 활성화 키 입력: 관리자에게 받은 활성화 키 QR을 불러오기
- * 지금은 시안이라 앱을 막지 않고, 개발 빌드의 설정 화면에서만 엽니다.
- * 활성화 키 QR 불러오기·스캔과 활성화 키 코드 처리는 아직 없습니다.
+ *   2단계 활성화 키 입력: 관리자에게 받은 활성화 키 QR을 불러오거나 스캔
+ * 만료됐거나 시계가 맞지 않으면 단계 대신 안내만 보여 줍니다.
  */
-export function ActivationScreen() {
+export function ActivationScreen({
+  reason,
+  onActivated,
+}: {
+  reason: LockReason;
+  /** 활성화에 성공한 뒤 한 번 부릅니다 */
+  onActivated: () => Promise<void>;
+}) {
   const { colors, typography, spacing } = useTheme();
   const insets = useSafeAreaInsets();
+  const splash = useSplash();
   const scroll = useRef<ScrollViewInstance>(null);
   const { progress, update } = useActivationProgress();
   const { step, dept, name, sentAs } = progress;
@@ -57,6 +63,7 @@ export function ActivationScreen() {
   const [fallbackOpen, setFallbackOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<Notice | null>(null);
+  const blocked = reason === 'NOT_ACTIVATED' ? null : t.blocked[reason];
 
   useEffect(() => {
     PatrolActivation?.getInfo().then(setInfo, () =>
@@ -135,13 +142,50 @@ export function ActivationScreen() {
         goTo(2, { at: 'top', text: t.codeCopied });
       },
     );
-  const notReady = (at: Notice['at']) => () =>
-    setNotice({ at, text: t.notReady });
+
+  /** 활성화 키를 넣는 동작의 공통 처리. 성공하면 앱이 열립니다. */
+  const activate = async (
+    at: 'key' | 'submitCode',
+    /** 사진이나 카메라 화면을 그냥 닫았으면 false */
+    action: (
+      module: NonNullable<typeof PatrolActivation>,
+    ) => Promise<boolean | void>,
+  ) => {
+    if (!PatrolActivation || busy) {
+      return;
+    }
+    Keyboard.dismiss();
+    setBusy(true);
+    setNotice(null);
+    try {
+      if ((await action(PatrolActivation)) !== false) {
+        await onActivated();
+      }
+    } catch (e) {
+      const from = at === 'key' ? 'qr' : 'code';
+      setNotice({ at, text: activationError(e, from), error: true });
+    } finally {
+      setBusy(false);
+    }
+  };
+  const submitCode = () => {
+    if (!code.trim()) {
+      setNotice({ at: 'submitCode', text: t.codeRequired, error: true });
+      return;
+    }
+    activate('submitCode', m => m.activateWithCode(code));
+  };
 
   const noticeAt = (at: Notice['at']) =>
     notice?.at === at ? (
       <Text
         accessibilityLiveRegion="polite"
+        // 맨 아래 버튼의 안내는 화면 밖에 생길 수 있어 보이도록 내립니다
+        onLayout={
+          at === 'submitCode' || at === 'copyCode'
+            ? () => scroll.current?.scrollToEnd({ animated: true })
+            : undefined
+        }
         style={[
           typography.bodySmall,
           { color: notice.error ? colors.danger : colors.text },
@@ -160,6 +204,7 @@ export function ActivationScreen() {
       >
         <ScrollView
           ref={scroll}
+          onLayout={splash.hide}
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={[
             styles.content,
@@ -188,17 +233,18 @@ export function ActivationScreen() {
               {keepAll(t.appTitle)}
             </Text>
             <Text
+              accessibilityLiveRegion={blocked ? 'polite' : 'none'}
               style={[
-                typography.bodySmall,
+                blocked ? typography.body : typography.bodySmall,
                 styles.centerText,
-                { color: colors.textSecondary },
+                { color: blocked ? colors.text : colors.textSecondary },
               ]}
             >
-              {keepAll(t.guide)}
+              {keepAll(blocked ?? t.guide)}
             </Text>
           </View>
 
-          <Steps current={step} />
+          {blocked ? null : <Steps current={step} />}
 
           <View
             style={[
@@ -232,9 +278,9 @@ export function ActivationScreen() {
             </Text>
           </View>
 
-          {step === 1 ? noticeAt('top') : null}
+          {blocked || step === 1 ? noticeAt('top') : null}
 
-          {step === 1 ? (
+          {blocked ? null : step === 1 ? (
             <>
               <View style={{ gap: spacing.lg }}>
                 <Field
@@ -272,9 +318,14 @@ export function ActivationScreen() {
                 <Button
                   primary
                   label={t.loadApproval}
-                  onPress={notReady('key')}
+                  disabled={busy}
+                  onPress={() => activate('key', m => m.activateFromGallery())}
                 />
-                <Button label={t.scanApproval} onPress={notReady('key')} />
+                <Button
+                  label={t.scanApproval}
+                  disabled={busy}
+                  onPress={() => activate('key', m => m.activateFromCamera())}
+                />
                 {noticeAt('key')}
               </View>
               <View style={{ gap: spacing.sm }}>
@@ -302,39 +353,42 @@ export function ActivationScreen() {
             </>
           )}
 
-          <View style={{ gap: spacing.md }}>
-            <TextButton
-              label={t.fallback}
-              expanded={fallbackOpen}
-              onPress={() => setFallbackOpen(o => !o)}
-            />
-            {fallbackOpen && step === 1 ? (
-              <>
-                <Button
-                  label={t.copyRequestCode}
-                  disabled={busy}
-                  onPress={copyRequest}
-                />
-                {noticeAt('copyCode')}
-              </>
-            ) : null}
-            {fallbackOpen && step === 2 ? (
-              <>
-                <Field
-                  multiline
-                  label={t.approvalCode}
-                  placeholder={t.approvalCodeHint}
-                  value={code}
-                  onChangeText={setCode}
-                />
-                <Button
-                  label={t.submitApprovalCode}
-                  onPress={notReady('submitCode')}
-                />
-                {noticeAt('submitCode')}
-              </>
-            ) : null}
-          </View>
+          {blocked ? null : (
+            <View style={{ gap: spacing.md }}>
+              <TextButton
+                label={t.fallback}
+                expanded={fallbackOpen}
+                onPress={() => setFallbackOpen(o => !o)}
+              />
+              {fallbackOpen && step === 1 ? (
+                <>
+                  <Button
+                    label={t.copyRequestCode}
+                    disabled={busy}
+                    onPress={copyRequest}
+                  />
+                  {noticeAt('copyCode')}
+                </>
+              ) : null}
+              {fallbackOpen && step === 2 ? (
+                <>
+                  <Field
+                    multiline
+                    label={t.approvalCode}
+                    placeholder={t.approvalCodeHint}
+                    value={code}
+                    onChangeText={setCode}
+                  />
+                  <Button
+                    label={t.submitApprovalCode}
+                    disabled={busy}
+                    onPress={submitCode}
+                  />
+                  {noticeAt('submitCode')}
+                </>
+              ) : null}
+            </View>
+          )}
 
           <View style={styles.bottom}>
             <Text
