@@ -52,7 +52,9 @@ export function HomeScreen({ navigation }: AdminScreenProps<'Home'>) {
   useFocusEffect(
     useCallback(() => {
       refresh().catch(() => {});
-    }, [refresh]),
+      // 다른 화면에 다녀오면 앞서 띄운 안내를 지웁니다 (키 파일이 없다는 안내 뒤에 키 파일을 불러온 경우 등)
+      return clear;
+    }, [refresh, clear]),
   );
 
   if (!state) {

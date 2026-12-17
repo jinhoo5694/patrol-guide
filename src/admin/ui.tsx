@@ -243,7 +243,7 @@ export function useAction<At extends string>() {
 
   /** 입력값이 잘못됐을 때처럼 동작 없이 바로 알립니다 */
   const warn = (at: At, text: string) => setNotice({ at, text, error: true });
-  const clear = () => setNotice(null);
+  const clear = useCallback(() => setNotice(null), []);
 
   return { busy, run, noticeAt, warn, clear };
 }

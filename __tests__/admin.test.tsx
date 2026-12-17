@@ -319,6 +319,18 @@ test('신청을 읽지 못한 이유마다 다른 문구를 보여 준다', asyn
   expect(texts()).toContain(e.truncatedCode);
 });
 
+test('첫 화면의 안내는 다른 화면에 다녀오면 지워진다', async () => {
+  const text = strings.errors.noKey('2027년 1분기');
+  await open();
+  native.readRequestFromGallery.mockRejectedValueOnce(
+    failWith('NO_KEY', '2027년 1분기'),
+  );
+  await press(strings.home.load);
+  expect(texts()).toContain(text);
+  await press(strings.home.ledger);
+  expect(texts()).not.toContain(text);
+});
+
 test('대장에서 이름을 고치면 저장 버튼이, 고치지 않으면 다시 발급 버튼이 보인다', async () => {
   await open();
   native.getLedger.mockResolvedValue([item({ id: 'a' })]);
